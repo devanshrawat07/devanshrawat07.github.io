@@ -1,68 +1,61 @@
-# CrossApp v2.2 — Bidirectional Cross-Platform Application Converter
+# CrossApp v2.3 — Secure Source-Based Migration Analyzer
 
 **Author:** Devansh Rawat  
 **Project type:** Academic / portfolio prototype  
-**Implementation:** Single-file browser application (HTML, CSS, Vanilla JavaScript)
+**Implementation:** Single-file HTML, CSS, and Vanilla JavaScript  
+**Dependency:** JSZip 3.10.1, pinned to cdnjs with Subresource Integrity (SRI)
 
-CrossApp is a browser-based prototype for examining a source application ZIP and presenting migration guidance for two cross-platform paths:
+CrossApp is a browser-based project inspection tool for planning migrations between web and mobile application frameworks. The v2.3 build replaces the earlier unauthenticated AI / GitHub integrations and fixed fallback report with a transparent, local, rule-based source analyzer.
 
-- **Web → Mobile:** HTML / JavaScript / React-style web projects toward a React Native + Expo starter.
-- **Mobile → Web:** React Native / Ionic projects toward a React + Vite PWA starter.
+## Try the live demo
 
-## Features present in the uploaded v2.2 source
+Open the [CrossApp v2.3 demo](CrossApp_v2.3_Secure.html) in a modern browser. Select **Load demo ZIP**, choose **Web → Mobile** or **Mobile → Web**, and click **Analyze project ZIP**. You can then inspect framework detection, migration findings, category scores, recommended next steps, and export options.
 
-- ZIP upload via file picker or drag-and-drop.
-- Selectable Web → Mobile and Mobile → Web conversion directions.
-- File tree preview using JSZip.
-- Seven-step progress panel and timestamped activity log.
-- Bounded ZIP inspection: skips common dependency/build folders; selects up to 20 candidate source files and reads excerpts up to 2,800 characters, skipping files of 14,000 characters or more.
-- Compatibility report with framework / target labels, score, effort and complexity fields, issue list, recommendations, and before/after snippet.
-- Built-in fallback report templates for both conversion directions. These templates are fixed examples, not a per-file analysis of the uploaded archive.
-- Downloadable starter-project ZIP: the app first attempts an AI request and falls back to built-in template files when that request fails.
-- JSON report download, copy-to-clipboard, and print-to-PDF export.
-- Recent conversion history (up to 10 entries) in local storage.
-- Dark / light theme toggle stored in local storage.
-- Optional GitHub Contents API push interface.
+You can also upload a ZIP of your own project. The archive limit is 20 MB.
+
+## What v2.3 does
+
+- Reads ZIP archives locally in the browser and previews safe file paths.
+- Enforces limits of 20 MB per archive, 1,200 archive entries, 1 MB per inspected source file, 4 MB of source text, and 35 inspected text files.
+- Skips common dependency, build, and generated folders such as `node_modules`, `.git`, `.expo`, `dist`, and `build`.
+- Detects common framework signals from manifests and source files, including React, Vue, Angular, React Native, Expo, Ionic, and Flutter (depending on selected direction).
+- Scans for platform-specific patterns such as DOM APIs, browser routing, browser storage, web styling, native device modules, React Navigation, React Native primitives, and native storage.
+- Produces file-path evidence, migration findings, category scores, a rule-based compatibility indicator, and recommendations.
+- Exports a JSON report and a print-friendly report.
+- Builds a starter ZIP with a basic target scaffold, migration TODOs, inspected file names, and the report.
+- Includes an in-browser sample project ZIP so the workflow is easy to demonstrate.
+
+## Security and privacy changes
+
+- Removed browser-side Anthropic API requests and API-key handling.
+- Removed the GitHub personal-access-token form and direct GitHub Contents API writes.
+- Source files are not posted to an application backend or external AI endpoint; analysis is performed in the browser.
+- Uses a restrictive Content Security Policy, including `connect-src 'none'` for application network connections.
+- Loads the pinned JSZip 3.10.1 CDN resource with SRI and anonymous CORS.
+- Validates ZIP paths, rejects unsafe paths and control characters, skips oversized source files, and caps inspected file count and aggregate source text.
+- Renders ZIP-derived filenames and report content as text or HTML-escaped values instead of inserting raw source strings into markup.
+- Does not persist source code or report history in local storage.
+
+The browser still downloads the pinned JSZip library from cdnjs; uploaded archive contents are not sent to that CDN. This remains a client-side portfolio demo, not a security-audited production service.
+
+## What the score means
+
+The compatibility indicator is a heuristic derived from recognized source patterns and category deductions. It is not a successful build, runtime compatibility test, AI judgement, or guarantee of migration effort. A lack of detected patterns does not prove that the project is compatible. Findings depend on the files included within the configured scan limits.
+
+## What the generated ZIP means
+
+The generated ZIP is a fresh starter scaffold for React Native + Expo or React + Vite. It does not automatically translate the uploaded application, copy its proprietary source files, recreate its screens, or preserve its business logic. The `MIGRATION-TODO.md` and JSON report identify work to complete manually.
+
+## Validation status
+
+- JavaScript syntax validation with Node.js: **passed** (`node --check`).
+- Static review of browser-side network calls, credential inputs, untrusted HTML insertion, archive limits, and exported report handling: **completed**.
+- Automated browser end-to-end test: **not completed** in the build environment because its headless Chromium process did not start reliably. Test with the included sample ZIP in a normal desktop browser before presenting the demo.
+
+## Historical source
+
+The previous v2.2 source is retained in the repository as [CrossApp_Source.html.txt](CrossApp_Source.html.txt). That historical build contains the incomplete AI authentication, browser-side GitHub token handling, fixed fallback report, and dynamic HTML-rendering limitations described in the earlier project documentation. The v2.3 secure demo is the recommended version to present.
 
 ## Technology
 
-- HTML5 and CSS3
-- Vanilla JavaScript (ES2022)
-- JSZip 3.10.1 from cdnjs
-- Browser File API, local storage, Clipboard API, and Print API
-- Anthropic Messages API request code
-- GitHub Contents API request code
-
-## Run locally
-
-1. Download the source file from this repository.
-2. Save it as `CrossApp_Source.html` (remove the trailing `.txt` extension).
-3. Open it in a modern browser.
-4. Keep an internet connection available for the JSZip and Google Fonts CDN resources.
-5. Upload a ZIP containing web or mobile project files, choose a direction, and run the report.
-
-No build tools or app server are required for the supplied interface.
-
-## Important implementation and security limitations
-
-This is a prototype and should not be represented as a production-grade automatic code converter.
-
-1. **AI authentication is incomplete.** The Anthropic requests send a JSON body with `Content-Type`, but do not include the required API authentication header, API version header, or an API-key configuration flow. As supplied, AI analysis and AI file generation will generally fail and use rule-based reports / built-in templates instead.
-2. **Progress includes simulated steps.** The seven-step flow is a user-facing workflow; most steps use timed pauses rather than invoking seven separate conversion services.
-3. **Fallback reports are static examples.** The app extracts selected source-file excerpts and attempts an AI request, but because authentication is incomplete it falls back to fixed framework labels, example issues, scores, summaries, and recommendations. The fallback does not use the extracted archive contents to compute a source-specific report.
-4. **ZIP reading is bounded.** Only a limited number of files / character excerpts are considered; large files and dependency/build folders are skipped.
-5. **Generated projects are scaffolds.** They need code review, dependency checks, platform-specific implementation, and build/runtime testing before use.
-6. **GitHub token handling is not suitable for a public deployment.** The GitHub panel asks a user to paste a personal access token into the browser and sends it in client-side requests. Do not enter a broad-scope or long-lived token into a public or untrusted deployment. Use a secure server-side integration or an appropriately scoped GitHub App / OAuth flow instead.
-7. **Dynamic HTML rendering needs hardening.** Some strings derived from ZIP paths, filenames, saved history, and report fields are interpolated into `innerHTML` without consistently escaping every field. A crafted project archive or report may therefore be able to inject markup / script into the page. Do not use this build with untrusted archives as a public multi-user service until all dynamic values are rendered as text or safely escaped and tested.
-
-## Suggested next engineering steps
-
-1. Replace browser-side AI calls with a secure authenticated backend proxy.
-2. Replace the personal-access-token form with a least-privilege server-side GitHub App flow.
-3. Escape / sanitize every untrusted string in file trees, activity logs, reports, history, and generated HTML.
-4. Add tests for ZIP parsing, framework detection, compatibility rules, and starter-project generation.
-5. Record test results against known sample projects and validate generated projects with platform builds.
-
----
-
-This README describes the supplied HTML source and its current limitations. The project overview page is not a claim that every integration is operational.
+HTML5 · CSS3 · Vanilla JavaScript · JSZip · File API · Blob / URL APIs · browser Print API
