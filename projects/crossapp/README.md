@@ -1,62 +1,68 @@
-# CrossApp — Bidirectional Cross-Platform Application Converter
+# CrossApp v2.2 — Bidirectional Cross-Platform Application Converter
 
 **Author:** Devansh Rawat  
 **Project type:** Academic / portfolio prototype  
-**Implementation:** Single-file HTML application
+**Implementation:** Single-file browser application (HTML, CSS, Vanilla JavaScript)
 
 CrossApp is a browser-based prototype for examining a source application ZIP and presenting migration guidance for two cross-platform paths:
 
-- **Web → Mobile:** React, Vue, or Angular projects toward a React Native + Expo starter.
-- **Mobile → Web:** React Native or Ionic projects toward a React + Vite PWA starter.
+- **Web → Mobile:** HTML / JavaScript / React-style web projects toward a React Native + Expo starter.
+- **Mobile → Web:** React Native / Ionic projects toward a React + Vite PWA starter.
 
-## What is included in this source
+## Features present in the uploaded v2.2 source
 
-- ZIP upload with browse and drag-and-drop support.
-- A project file-tree preview that lists archive paths and file extensions.
-- A seven-step progress interface for each selected conversion direction.
-- ZIP inspection using JSZip. The current implementation prioritizes manifest / app entry files and reads up to 20 text files; each included file excerpt is limited to 2,800 characters, and files at or above 14,000 characters are skipped.
-- A report with a framework guess, target framework, compatibility score, complexity / effort estimate, compatibility categories, detected issues, recommendations, and a before/after code sample.
-- A built-in rule-based report used when AI analysis fails.
-- A generated starter-project ZIP. When AI generation fails, the app creates a built-in template and includes a JSON conversion report.
-- JSON report download / copy and a browser print-to-PDF action.
-- A light / dark theme toggle and recent conversion history (up to 10 entries) stored in browser local storage.
-- An optional GitHub Contents API push panel.
-- Mobile input / output tabs for narrower screens.
+- ZIP upload via file picker or drag-and-drop.
+- Selectable Web → Mobile and Mobile → Web conversion directions.
+- File tree preview using JSZip.
+- Seven-step progress panel and timestamped activity log.
+- Bounded ZIP inspection: skips common dependency/build folders; selects up to 20 candidate source files and reads excerpts up to 2,800 characters, skipping files of 14,000 characters or more.
+- Compatibility report with framework / target labels, score, effort and complexity fields, issue list, recommendations, and before/after snippet.
+- Rule-based fallback reports for both conversion directions.
+- Downloadable starter-project ZIP: the app first attempts an AI request and falls back to built-in template files when that request fails.
+- JSON report download, copy-to-clipboard, and print-to-PDF export.
+- Recent conversion history (up to 10 entries) in local storage.
+- Dark / light theme toggle stored in local storage.
+- Optional GitHub Contents API push interface.
 
 ## Technology
 
 - HTML5 and CSS3
 - Vanilla JavaScript (ES2022)
-- JSZip 3.10.1 via CDN
-- Browser File API, local storage, and print API
-- Anthropic Messages API request code (currently incomplete as shipped)
+- JSZip 3.10.1 from cdnjs
+- Browser File API, local storage, Clipboard API, and Print API
+- Anthropic Messages API request code
 - GitHub Contents API request code
 
 ## Run locally
 
-1. Download the source package from the project author.
-2. Extract the ZIP archive.
-3. Open `CrossApp_Source.html` in a modern browser.
-4. Connect to the internet so the JSZip CDN dependency can load.
-5. Upload a ZIP containing a web or mobile source project and select a conversion direction.
+1. Download the source file from this repository.
+2. Save it as `CrossApp_Source.html` (remove the trailing `.txt` extension).
+3. Open it in a modern browser.
+4. Keep an internet connection available for the JSZip and Google Fonts CDN resources.
+5. Upload a ZIP containing web or mobile project files, choose a direction, and run the report.
 
-No build step or local application server is required for the supplied single-file interface.
+No build tools or app server are required for the supplied interface.
 
-## Implementation notes and limitations
+## Important implementation and security limitations
 
-The supplied source should be presented as a prototype, not as a production-ready automatic converter.
+This is a prototype and should not be represented as a production-grade automatic code converter.
 
-- The Anthropic requests send a JSON body with a model and prompt but only set `Content-Type`. They do not include the required API authentication header or an API-key entry flow. AI analysis / generation will therefore generally fail when run as supplied and the app falls back to its rule-based report or built-in starter templates.
-- The seven progress steps are an interactive UI workflow. Most steps use timed pauses to display progress; they are not seven separate production conversion services.
-- The rule-based report contains fixed example compatibility findings and recommendations rather than a comprehensive semantic analysis of every file in a submitted application.
-- The ZIP reader is deliberately bounded: it selects at most 20 candidate files, truncates included source excerpts, and skips sufficiently large files.
-- Generated fallback starter projects are scaffolds. They require dependency review, implementation work, and platform build / runtime testing before they should be used beyond demonstration.
-- The GitHub push panel asks the person using the app to paste a personal access token and makes requests directly from browser JavaScript. Do not enter a broad-scope or long-lived token into a public or untrusted deployment. A production version should use a safer authorization design or a secure server-side integration.
+1. **AI authentication is incomplete.** The Anthropic requests send a JSON body with `Content-Type`, but do not include the required API authentication header, API version header, or an API-key configuration flow. As supplied, AI analysis and AI file generation will generally fail and use rule-based reports / built-in templates instead.
+2. **Progress includes simulated steps.** The seven-step flow is a user-facing workflow; most steps use timed pauses rather than invoking seven separate conversion services.
+3. **Rule-based reports include fixed examples.** The fallback report contains fixed framework assumptions, example issues, scores, and recommendations. It is not a complete semantic analysis of the uploaded application.
+4. **ZIP reading is bounded.** Only a limited number of files / character excerpts are considered; large files and dependency/build folders are skipped.
+5. **Generated projects are scaffolds.** They need code review, dependency checks, platform-specific implementation, and build/runtime testing before use.
+6. **GitHub token handling is not suitable for a public deployment.** The GitHub panel asks a user to paste a personal access token into the browser and sends it in client-side requests. Do not enter a broad-scope or long-lived token into a public or untrusted deployment. Use a secure server-side integration or an appropriately scoped GitHub App / OAuth flow instead.
+7. **Dynamic HTML rendering needs hardening.** Some strings derived from ZIP paths, filenames, saved history, and report fields are interpolated into `innerHTML` without consistently escaping every field. A crafted project archive or report may therefore be able to inject markup / script into the page. Do not use this build with untrusted archives as a public multi-user service until all dynamic values are rendered as text or safely escaped and tested.
 
-## Suggested future improvements
+## Suggested next engineering steps
 
-1. Add a secure backend or proxy for authenticated AI analysis and code generation.
-2. Replace the browser-entered GitHub token flow with a least-privilege GitHub App / OAuth design.
-3. Expand and test the rule engine against representative public sample projects.
-4. Add automated tests for ZIP parsing, framework detection, compatibility rules, and starter project generation.
-5. Validate generated projects with install, build, and runtime tests on target platforms.
+1. Replace browser-side AI calls with a secure authenticated backend proxy.
+2. Replace the personal-access-token form with a least-privilege server-side GitHub App flow.
+3. Escape / sanitize every untrusted string in file trees, activity logs, reports, history, and generated HTML.
+4. Add tests for ZIP parsing, framework detection, compatibility rules, and starter-project generation.
+5. Record test results against known sample projects and validate generated projects with platform builds.
+
+---
+
+This README describes the supplied HTML source and its current limitations. The project overview page is not a claim that every integration is operational.
