@@ -30,7 +30,7 @@ You can also upload a ZIP of your own project. The archive limit is 20 MB.
 - Removed browser-side Anthropic API requests and API-key handling.
 - Removed the GitHub personal-access-token form and direct GitHub Contents API writes.
 - Source files are not posted to an application backend or external AI endpoint; analysis is performed in the browser.
-- Uses a restrictive Content Security Policy, including `connect-src 'none'` for application network connections.
+- Uses a restrictive Content Security Policy with a SHA-256 hash for the inline application script and `connect-src 'none'` for application network connections.
 - Loads the pinned JSZip 3.10.1 CDN resource with SRI and anonymous CORS.
 - Validates ZIP paths, rejects unsafe paths and control characters, skips oversized source files, and caps inspected file count and aggregate source text.
 - Renders ZIP-derived filenames and report content as text or HTML-escaped values instead of inserting raw source strings into markup.
