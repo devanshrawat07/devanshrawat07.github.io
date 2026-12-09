@@ -1,21 +1,19 @@
 # CrossApp — Bidirectional Cross-Platform Application Converter
 
-CrossApp is a browser-based prototype that explores how an existing application can be assessed and migrated between web and mobile development environments.
+CrossApp is a browser-based prototype that explores how an existing application can be assessed and prepared for migration between web and mobile development environments.
 
 **Project author:** Devansh Rawat  
 **Format:** Single-file HTML application  
 **Project status:** Academic / portfolio prototype
 
-## What it does
-
-CrossApp presents two migration paths:
+## Migration paths
 
 - **Web → Mobile:** React, Vue, or Angular source projects toward a React Native + Expo starter.
 - **Mobile → Web:** React Native or Ionic source projects toward a React + Vite Progressive Web App starter.
 
 The user uploads a project ZIP. CrossApp previews its file tree, extracts a bounded selection of source files, runs a seven-step analysis workflow, and displays a migration report.
 
-## Features implemented in the supplied source
+## Features present in the supplied source
 
 - ZIP upload with drag-and-drop support and file-tree preview.
 - Selectable web-to-mobile and mobile-to-web conversion directions.
@@ -39,28 +37,26 @@ The user uploads a project ZIP. CrossApp previews its file tree, extracts a boun
 
 ## Run locally
 
-1. Download `CrossApp_Source.zip` from this directory.
-2. Extract the archive.
-3. Open `CrossApp_Source/CrossApp_Source.html` in a modern browser.
-4. Use a ZIP containing a sample web or mobile project to explore the interface.
+1. Open `CrossApp_Source.html` in a modern browser.
+2. An internet connection is required for the JSZip CDN dependency.
+3. Upload a ZIP containing a sample web or mobile project to explore the interface.
 
-An internet connection is required for the JSZip CDN dependency. The app runs in the browser and does not require a build step or local server for its supplied interface.
+The portfolio project page includes a summary and implementation notes. The complete source package is supplied separately with the portfolio materials.
 
-## Current prototype limitations
+## Important prototype limitations
 
-These points are important when evaluating the current source honestly:
+These details are important when evaluating the current source accurately:
 
-- The supplied source attempts to call the Anthropic Messages API, but the requests do not include API authentication headers or an API-key configuration flow. The request therefore cannot be treated as a working authenticated Claude integration as shipped. The app catches request failures and falls back to its built-in rule-based analysis and starter templates.
+- The supplied source attempts to call the Anthropic Messages API, but the requests do not include API authentication headers or an API-key configuration flow. The request therefore cannot be treated as a working authenticated Claude integration as shipped. The app catches request failures and falls back to built-in rule-based analysis and starter templates.
 - The seven-step progress display includes simulated delays; it is a user-facing workflow and should not be interpreted as seven independent production conversion services.
 - Generated starter projects are scaffolds. They require developer review, dependency validation, platform-specific implementation, and testing before production use.
 - The GitHub push panel accepts a personal access token in the browser and sends requests directly to GitHub. Do not enter a broad-scope or long-lived token into a public deployment. A production implementation should use a secure server-side integration or an appropriately scoped authorization flow.
-- The source has not been presented as a production-grade automatic code converter. Its report and template outputs are intended as migration guidance and a starting point for engineering work.
+- The source should not be represented as a production-grade automatic code converter. Its report and template outputs are intended as migration guidance and a starting point for engineering work.
 
 ## Repository contents
 
-- `CrossApp_Source.zip` — original uploaded source package, preserved for review.
-- `README.md` — project overview, implementation notes, and current limitations.
 - `index.html` — portfolio-friendly project overview page.
+- `README.md` — project overview, setup notes, and current implementation limitations.
 
 ## Potential next engineering steps
 
@@ -72,4 +68,4 @@ These points are important when evaluating the current source honestly:
 
 ---
 
-This repository documents the supplied prototype source; feature descriptions above refer to the included implementation and identify limitations where functionality is currently a fallback or integration point.
+This repository currently hosts the project overview and documentation. The downloadable source package is provided separately; the repository page should not be mistaken for a deployed live converter.
