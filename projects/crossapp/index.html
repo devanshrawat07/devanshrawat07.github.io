@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="CrossApp — a browser-based prototype for assessing and planning migration between web and mobile application frameworks.">
+<title>CrossApp | Devansh Rawat</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111b2b;--line:#28374c;--text:#eef4ff;--muted:#a6b4c9;--blue:#80adff;--cyan:#73e0d7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 0%,#1b3152 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{width:min(980px,calc(100% - 36px));margin:auto}header{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:.06em}.brand span{color:var(--blue)}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.muted{color:var(--muted)}.eyebrow{font:12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}.hero{padding:76px 0 54px}.hero h1{font-size:clamp(2.6rem,7vw,4.8rem);letter-spacing:-.06em;line-height:1.05;margin:16px 0}.hero h1 span{color:var(--blue)}.hero p{max-width:740px;color:var(--muted);font-size:1.1rem}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-block;padding:11px 17px;border:1px solid var(--line);border-radius:9px;font-weight:700}.primary{background:var(--blue);color:#07111f;border-color:var(--blue)}section{border-top:1px solid #ffffff12;padding:46px 0}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.card{border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),#0d1420);border-radius:13px;padding:21px}.card h3{margin:4px 0 8px}.card p{color:var(--muted);margin:0}.stack{display:flex;gap:9px;flex-wrap:wrap}.stack span{font-size:.82rem;background:#1b2a40;border:1px solid var(--line);padding:6px 10px;border-radius:7px;color:#d4e1f3}.callout{border-left:3px solid var(--cyan);padding:15px 18px;background:#102034;border-radius:0 10px 10px 0;color:#cbd8e9}.callout strong{color:var(--text)}footer{padding:25px 0 38px;color:var(--muted);font-size:.85rem;border-top:1px solid #ffffff12}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.hero{padding-top:55px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="../../">DEVANSH<span>.</span></a><a href="https://github.com/devanshrawat07/devanshrawat07.github.io">Portfolio repository ↗</a></header>
+<main>
+<div class="hero">
+<div class="eyebrow">Selected project · Cross-platform tooling</div>
+<h1>Cross<span>App</span></h1>
+<p>A browser-based prototype for analyzing source projects and planning migration between web and mobile application frameworks. CrossApp combines source-file inspection, rule-based compatibility checks, and structured migration guidance in a single-page interface.</p>
+<div class="actions">
+<a class="btn primary" href="CrossApp_Source.zip" download>Download source ZIP ↓</a>
+<a class="btn" href="https://github.com/devanshrawat07/devanshrawat07.github.io/tree/main/projects/crossapp">View project files ↗</a>
+<a class="btn" href="README.md">Project README ↗</a>
+</div>
+</div>
+<section>
+<div class="eyebrow">01 / Migration paths</div><h2>Two directions, one workflow.</h2>
+<div class="grid">
+<div class="card"><h3>Web → Mobile</h3><p>Assess a React, Vue, or Angular web project and prepare a React Native + Expo starter structure with compatibility notes.</p></div>
+<div class="card"><h3>Mobile → Web</h3><p>Assess a React Native or Ionic project and prepare a React + Vite PWA starter structure with web migration guidance.</p></div>
+</div>
+</section>
+<section>
+<div class="eyebrow">02 / Capabilities in this prototype</div><h2>From ZIP upload to migration report.</h2>
+<div class="grid">
+<div class="card"><h3>Source inspection</h3><p>ZIP upload, drag and drop, file-tree preview, and selected source-file extraction.</p></div>
+<div class="card"><h3>Compatibility scoring</h3><p>Rule-based 0–100 score with category breakdown, detected issues, fixes, and recommendations.</p></div>
+<div class="card"><h3>Migration examples</h3><p>Before-and-after code sample, report export, and downloadable starter-project templates.</p></div>
+<div class="card"><h3>Browser experience</h3><p>Responsive layout, mobile panel tabs, light/dark theme, and local conversion history.</p></div>
+</div>
+</section>
+<section>
+<div class="eyebrow">03 / Technology</div><h2>Built with web fundamentals.</h2>
+<div class="stack"><span>HTML5</span><span>CSS3</span><span>Vanilla JavaScript</span><span>JSZip</span><span>Browser APIs</span><span>Anthropic API integration point</span><span>GitHub Contents API integration point</span></div>
+</section>
+<section>
+<div class="eyebrow">04 / Implementation note</div><div class="callout"><strong>Prototype status:</strong> The supplied source currently falls back to rule-based analysis and built-in templates when the AI request fails. Its Anthropic requests do not yet include API authentication headers or an API-key configuration flow. The GitHub push feature requests a token directly in the browser and should be replaced with a safer authorization design before production use. See the README for details.</div>
+</section>
+</main>
+<footer>CrossApp · A portfolio project by Devansh Rawat</footer>
+</div>
+</body>
+</html>
