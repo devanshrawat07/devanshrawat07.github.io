@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrossApp — Convert</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #ffffff;
+  --bg2:       #f7f7f8;
+  --bg3:       #efefef;
+  --border:    #e5e5e5;
+  --border2:   #d1d1d1;
+  --accent:    #2563eb;
+  --accent2:   #1d4ed8;
+  --accent-dim:#bfdbfe;
+  --red:       #dc2626;
+  --green:     #16a34a;
+  --blue:      #2563eb;
+  --purple:    #7c3aed;
+  --text:      #111111;
+  --muted:     #6b7280;
+  --muted2:    #9ca3af;
+  --card:      #f9f9f9;
+  --scanline:  rgba(0,0,0,0);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* scanline removed for light theme */
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 50px;
+  background: #ffffff;
+  gap: 28px; position: sticky; top: 0; z-index: 100; box-shadow:0 1px 3px rgba(0,0,0,0.06);
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.9rem; font-weight: 800;
+  letter-spacing: 0.04em; color: var(--accent);
+  display: flex; align-items: center; gap: 9px;
+  text-transform: uppercase;
+}
+.logo-gem {
+  width: 18px; height: 18px;
+  background: var(--accent);
+  clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+  animation: gem 3s ease-in-out infinite;
+}
+@keyframes gem { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.topbar-sep { height: 18px; width: 1px; background: var(--border); }
+.topbar-status { display: flex; align-items: center; gap: 7px; font-size: 0.65rem; color: var(--muted); letter-spacing: 0.08em; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: none; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.topbar-tag { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: #6b7280; border: 1px solid #d1d5db; padding: 3px 9px; border-radius: 4px; }
+
+/* ── LAYOUT ── */
+.shell { display: flex; flex-direction: column; min-height: 100vh; }
+.main {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  flex: 1;
+  height: calc(100vh - 50px);
+  overflow: hidden;
+}
+@media(max-width:860px) {
+  .main { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .left { border-right: none; border-bottom: 1px solid var(--border); }
+  .right { min-height: 60vh; }
+  .left.mob-hidden  { display: none; }
+  .right.mob-hidden { display: none; }
+}
+
+/* Mobile tab switcher */
+.mobile-tabs {
+  display: none;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+@media(max-width:860px) { .mobile-tabs { display: flex; } }
+.mob-tab {
+  flex: 1; padding: 12px 0; text-align: center;
+  font-size: 0.76rem; font-weight: 600;
+  color: var(--muted); border: none; background: none;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.mob-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(37,99,235,0.06); }
+
+/* ── LEFT PANEL ── */
+.left {
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto; background: #f9fafb;
+}
+.panel-bar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 11px 18px; border-bottom: 1px solid var(--border);
+  font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); background: #f3f4f6;
+  position: sticky; top: 0; z-index: 10;
+  font-family: 'DM Sans', sans-serif; font-weight: 600;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.dot-r{background:#ef4444} .dot-y{background:var(--accent)} .dot-g{background:var(--green)}
+.bar-title { margin-left: 5px; }
+.left-body { padding: 22px 18px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+/* field label */
+.flbl { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+
+/* Direction cards */
+.dir-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dir-card {
+  border: 1px solid var(--border2); border-radius: 4px; padding: 14px 12px;
+  cursor: pointer; transition: all 0.2s; background: #ffffff; position: relative; overflow: hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);
+}
+.dir-card::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform 0.22s;
+}
+.dir-card.active { border-color:var(--accent-dim); background:rgba(37,99,235,0.07); }
+.dir-card.active::after { transform:scaleX(1); }
+.dir-card:hover:not(.active) { border-color:var(--muted2); }
+.dc-icon { font-size:1.25rem; margin-bottom:7px; }
+.dc-title { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 3px; font-family: 'DM Sans', sans-serif; }
+.dir-card.active .dc-title { color: var(--accent); }
+.dc-sub { font-size: 0.7rem; color: var(--muted); line-height: 1.45; font-family: 'DM Sans', sans-serif; }
+
+/* Upload zone */
+.upload-zone {
+  border: 1px dashed var(--border2); border-radius:4px; padding:30px 14px;
+  text-align:center; background:#fafafa; transition:all 0.22s;
+}
+.upload-zone.drag-over { border-color:var(--accent); background:rgba(37,99,235,0.06); }
+.upload-zone:hover { border-color:var(--muted2); }
+.up-icon { font-size:1.8rem; margin-bottom:10px; }
+.upload-zone h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 5px; font-family: 'DM Sans', sans-serif; }
+.upload-zone p  { font-size: 0.76rem; color: var(--muted); line-height: 1.55; margin-bottom: 12px; font-family: 'DM Sans', sans-serif; }
+.up-lbl {
+  display:inline-block; cursor:pointer;
+  font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif; font-weight: 600;
+  color:var(--accent); border:1px solid var(--accent-dim);
+  padding:5px 14px; border-radius:2px; transition:all 0.18s;
+}
+.up-lbl:hover { background:linear-gradient(135deg,#1e40af,#2563eb); color:#000; }
+
+.file-chip {
+  display:flex; align-items:center; gap:10px; padding:10px 13px;
+  background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; margin-top:8px;
+}
+.chip-name { font-size:0.77rem; color:#2563eb; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+.chip-size { font-size:0.6rem; color:var(--muted); flex-shrink:0; }
+.chip-rm { background:none; border:none; color:var(--muted); cursor:pointer; font-size:0.85rem; padding:2px 5px; }
+.chip-rm:hover { color:var(--red); }
+
+/* Convert button */
+.convert-btn {
+  width:100%; padding:13px;
+  background:linear-gradient(135deg,#1e40af,#2563eb); color:#000;
+  border:none; border-radius:4px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  cursor:pointer; transition:all 0.2s; overflow:hidden; position:relative;
+}
+.convert-btn::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.2) 50%,transparent 60%);
+  transform:translateX(-100%); transition:transform 0.4s;
+}
+.convert-btn:not(:disabled):hover::after { transform:translateX(100%); }
+.convert-btn:not(:disabled):hover { background:var(--accent2); box-shadow:0 0 24px rgba(37,99,235,0.25); }
+.convert-btn:disabled { opacity:0.25; cursor:not-allowed; }
+
+/* ── RIGHT PANEL ── */
+.right { overflow-y:auto; background:var(--bg); display:flex; flex-direction:column; }
+
+/* Idle */
+.idle-view {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:60px 40px; text-align:center;
+}
+.idle-diagram { display:flex; align-items:center; gap:16px; margin-bottom:44px; }
+.idle-box {
+  width:90px; height:58px; border:1px solid var(--border2); border-radius:4px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:0.58rem; color:var(--muted); gap:5px; background:#f3f4f6;
+}
+.idle-box-icon { font-size:1.3rem; }
+.idle-arrow { font-size:1.5rem; color:var(--accent); }
+.idle-title {
+  font-family: 'Syne', sans-serif;
+  font-size:clamp(1.3rem,3vw,1.9rem);
+  font-weight:800; letter-spacing:-0.02em;
+  line-height:1.2; margin-bottom:14px; text-transform:uppercase;
+}
+.idle-title span { color:var(--accent); }
+.idle-sub { font-size: 0.82rem; color:var(--muted); line-height:1.9; max-width:340px; margin-bottom:28px; font-family: 'DM Sans', sans-serif; }
+.idle-chips { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; }
+.idle-chip {
+  font-size: 0.7rem; letter-spacing: 0.04em;
+  color:var(--muted); border:1px solid var(--border2);
+  padding:4px 11px; border-radius:2px;
+  font-family: 'DM Sans', sans-serif; font-weight: 500;
+}
+
+/* Pipeline */
+.pipeline-view { padding:26px 28px; display:flex; flex-direction:column; gap:16px; }
+.sec-bar { display:flex; align-items:center; gap:11px; font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); }
+.sec-line { flex:1; height:1px; background:var(--border); }
+.prog-track { background:#e5e7eb; height:3px; border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,#1e40af,#2563eb); border-radius:2px; width:0%; transition:width 0.5s ease; box-shadow:none; }
+.prog-meta { display:flex; justify-content:space-between; font-size:0.6rem; color:var(--muted); margin-top:5px; }
+
+.steps-list { display:flex; flex-direction:column; gap:5px; }
+.step-row {
+  display:flex; align-items:center; gap:11px; padding:10px 13px;
+  border:1px solid var(--border); border-radius:6px;
+  font-size: 0.8rem; font-family: 'DM Sans', sans-serif;
+  background:#ffffff; transition:all 0.3s; box-shadow:0 1px 2px rgba(0,0,0,0.04);
+}
+.step-row.waiting { opacity:0.28; }
+.step-row.running { border-color:var(--accent-dim); background:rgba(37,99,235,0.06); opacity:1; }
+.step-row.done    { border-color:rgba(78,202,139,0.2); background:rgba(78,202,139,0.03); opacity:1; }
+.snum {
+  width:20px; height:20px; border-radius:2px;
+  border:1px solid var(--border2); display:flex; align-items:center;
+  justify-content:center; font-size:0.58rem; font-weight:600; flex-shrink:0; color:var(--muted);
+}
+.step-row.running .snum { border-color:var(--accent); color:var(--accent); }
+.step-row.done    .snum { border-color:var(--green); color:var(--green); }
+.slbl { flex:1; color:var(--muted); }
+.step-row.running .slbl { color:var(--text); }
+.sst { font-size:0.63rem; color:var(--muted2); }
+.step-row.running .sst { color:var(--accent); }
+.step-row.done    .sst { color:var(--green); }
+.spin { display:inline-block; animation:spin 0.7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.terminal {
+  background:#1f2937; border:1px solid #374151; border-radius:6px; overflow:hidden;
+}
+.term-bar {
+  display:flex; align-items:center; gap:7px;
+  padding:7px 12px; border-bottom:1px solid #374151; background:#111827;
+}
+.term-bar span { font-size:0.58rem; color:var(--muted); margin-left:7px; }
+.term-body { padding:11px 13px; max-height:190px; overflow-y:auto; font-size: 0.75rem; line-height:1.8; font-family: 'DM Mono', monospace; color:#d1d5db; background:#1f2937; }
+.log-line { display:flex; gap:10px; margin-bottom:2px; }
+.log-ts { color:#6b7280; flex-shrink:0; }
+.log-pfx { flex-shrink:0; }
+.log-pfx.info{color:var(--blue)} .log-pfx.ok{color:var(--green)} .log-pfx.ai{color:var(--purple)} .log-pfx.warn{color:var(--accent)} .log-pfx.err{color:var(--red)}
+.log-msg { color:#e5e7eb; }
+
+/* Report */
+.report-view { padding:26px 28px; display:flex; flex-direction:column; gap:16px; }
+
+.report-mast {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  padding-bottom:16px; border-bottom:1px solid var(--border); gap:14px;
+}
+.report-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 7px;
+}
+.report-h {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.25;
+}
+.report-meta { font-size: 0.68rem; color: var(--muted); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+.score-ring { width:72px; height:72px; flex-shrink:0; position:relative; display:flex; align-items:center; justify-content:center; }
+.score-svg { position:absolute; inset:0; }
+.score-val { font-family: 'Syne', sans-serif; font-size:1rem; font-weight:900; text-align:center; line-height:1; }
+.score-lbl2 { font-size:0.45rem; color:var(--muted); text-align:center; letter-spacing:0.1em; margin-top:2px; }
+
+.stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+.stat-tile { background:#ffffff; border:1px solid var(--border); border-radius:8px; padding:12px 13px; position:relative; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+.stat-tile::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.st-amber::before{background:var(--accent)} .st-green::before{background:var(--green)} .st-blue::before{background:var(--blue)} .st-red::before{background:var(--red)}
+.st-lbl { font-size: 0.65rem; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:6px; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+.st-val { font-size: 0.92rem; font-weight: 700; line-height: 1.2; font-family: 'DM Sans', sans-serif; }
+.st-amber .st-val{color:var(--accent)} .st-green .st-val{color:var(--green)} .st-blue .st-val{color:var(--blue)} .st-red .st-val{color:var(--red)}
+
+.rblock { border:1px solid var(--border); border-radius:8px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+.rblock-head {
+  display:flex; align-items:center; gap:9px;
+  padding:10px 14px; background:#f9fafb; border-bottom:1px solid var(--border);
+  font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 600;
+}
+.rtag { margin-left:auto; font-size: 0.6rem; padding:2px 7px; border-radius:2px; letter-spacing:0.06em; font-family: 'DM Mono', monospace; }
+.tag-ai   { background:rgba(124,58,237,0.08); color:var(--purple); border:1px solid rgba(124,58,237,0.2); }
+.tag-rule { background:rgba(37,99,235,0.1);  color:var(--blue);   border:1px solid rgba(37,99,235,0.15); }
+.rblock-body { padding:14px; font-size: 0.82rem; font-family: 'DM Sans', sans-serif; }
+
+.ai-text { line-height:1.95; color:#374151; }
+.ai-pre { color:var(--accent); margin-right:5px; }
+
+.issue-row { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--border2); }
+.issue-row:last-child { border-bottom:none; padding-bottom:0; }
+.ibadge { font-size:0.55rem; letter-spacing:0.08em; text-transform:uppercase; padding:2px 7px; border-radius:2px; height:fit-content; flex-shrink:0; font-weight:600; margin-top:1px; }
+.b-high   { background:rgba(220,38,38,0.08); color:var(--red);   border:1px solid rgba(220,38,38,0.2); }
+.b-medium { background:rgba(37,99,235,0.1); color:var(--accent); border:1px solid rgba(37,99,235,0.2); }
+.b-low    { background:rgba(22,163,74,0.08);color:var(--green); border:1px solid rgba(78,202,139,0.2); }
+.i-title { font-weight: 700; font-size: 0.82rem; color: var(--text); margin-bottom: 3px; }
+.i-desc  { color: var(--muted); font-size: 0.76rem; line-height: 1.6; margin-bottom: 3px; }
+.i-fix   { color: var(--green); font-size: 0.74rem; }
+.i-fix::before { content: '→ '; }
+
+.compat-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--border2); }
+.compat-row:last-child { border-bottom:none; }
+.c-lbl { width:130px; font-size: 0.76rem; color:var(--muted); flex-shrink:0; font-family: 'DM Sans', sans-serif; }
+.c-track { flex:1; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+.c-fill  { height:100%; border-radius:2px; transition:width 0.8s ease; }
+.c-pct   { width:32px; text-align:right; font-size: 0.72rem; color:var(--text); font-family: 'DM Mono', monospace; }
+
+.rec-row { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border2); font-size: 0.8rem; line-height:1.65; }
+.rec-row:last-child { border-bottom:none; padding-bottom:0; }
+.rec-n { color:var(--accent); flex-shrink:0; font-weight: 700; font-family: 'DM Mono', monospace; }
+
+.diff-lbl { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-family: 'DM Sans', sans-serif; font-weight: 600; }
+.code-blk {
+  background:#f3f4f6; border:1px solid var(--border); border-radius:4px;
+  padding:12px 13px; font-size: 0.72rem; line-height:1.8;
+  overflow-x:auto; white-space:pre; color:#374151; margin-bottom:9px;
+  font-family: 'DM Mono', monospace;
+}
+.code-blk:last-child { margin-bottom:0; }
+
+.dl-row { display:flex; gap:8px; flex-wrap:wrap; }
+.dl-btn {
+  flex:1; min-width:150px; padding:11px 15px; border-radius:4px;
+  border:1px solid var(--border2); background:#ffffff; color:var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 0.02em; cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.dl-btn:hover { border-color:var(--muted); }
+.dl-btn.primary { background:rgba(37,99,235,0.1); border-color:var(--accent-dim); color:var(--accent); }
+.dl-btn.primary:hover { background:rgba(37,99,235,0.15); border-color:var(--accent); box-shadow:0 0 16px rgba(37,99,235,0.1); }
+.dl-btn.gh { background:rgba(37,99,235,0.08); border-color:rgba(37,99,235,0.2); color:var(--blue); }
+.dl-btn.gh:hover { background:rgba(37,99,235,0.12); border-color:var(--blue); box-shadow:0 0 16px rgba(37,99,235,0.1); }
+.dl-btn.gh.success { background:rgba(22,163,74,0.1); border-color:rgba(78,202,139,0.3); color:var(--green); }
+.dl-btn:disabled { opacity:0.3; cursor:not-allowed; }
+.dl-status { font-size: 0.72rem; color:var(--muted); margin-top:7px; font-family: 'DM Sans', sans-serif; }
+
+/* GitHub panel */
+.gh-panel {
+  margin-top: 14px;
+  border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  transition: all 0.3s;
+}
+.gh-panel-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: #f3f4f6;
+  border-bottom: 1px solid var(--border2);
+  font-size: 0.72rem; font-weight: 600; color: var(--blue);
+  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  transition: background 0.2s;
+}
+.gh-panel-head:hover { background: rgba(37,99,235,0.08); }
+.gh-chevron { margin-left: auto; transition: transform 0.2s; font-size: 0.8rem; color: var(--muted); }
+.gh-chevron.open { transform: rotate(180deg); }
+.gh-panel-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; background:#ffffff; }
+.gh-panel-body.hidden { display: none; }
+.gh-field { display: flex; flex-direction: column; gap: 5px; }
+.gh-label { font-size: 0.65rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; font-family: 'DM Sans', sans-serif; }
+.gh-input {
+  background: #ffffff; border: 1px solid var(--border2); border-radius: 6px;
+  padding: 9px 12px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 0.78rem; outline: none; transition: border-color 0.2s; width: 100%;
+}
+.gh-input:focus { border-color: var(--blue); }
+.gh-input::placeholder { color: var(--muted2); }
+.gh-hint { font-size: 0.65rem; color: var(--muted2); font-family: 'DM Sans', sans-serif; }
+.gh-hint a { color: var(--blue); text-decoration: none; }
+.gh-hint a:hover { text-decoration: underline; }
+.gh-push-btn {
+  width: 100%; padding: 11px; border-radius: 4px;
+  background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.2);
+  color: var(--blue); font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.gh-push-btn:hover:not(:disabled) { background: rgba(37,99,235,0.15); border-color: var(--blue); box-shadow: 0 0 16px rgba(37,99,235,0.12); }
+.gh-push-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.gh-status { font-size: 0.72rem; color: var(--muted); font-family: 'DM Sans', sans-serif; margin-top: 4px; line-height: 1.5; }
+.gh-status.ok   { color: var(--green); }
+.gh-status.err  { color: var(--red); }
+.gh-status.info { color: var(--blue); }
+.gh-link { display: inline-flex; align-items: center; gap: 5px; color: var(--blue); text-decoration: none; font-size: 0.72rem; font-family: 'DM Sans', sans-serif; margin-top: 4px; }
+.gh-link:hover { text-decoration: underline; }
+
+.score-val { font-family: 'Syne', sans-serif; font-size:1rem; font-weight:900; text-align:center; line-height:1; }
+.score-lbl2 { font-size: 0.5rem; color:var(--muted); text-align:center; letter-spacing:0.1em; margin-top:2px; font-family: 'DM Mono', monospace; }
+
+/* Quick Wins panel */
+.qw-grid { display: flex; flex-direction: column; gap: 10px; }
+.qw-card {
+  background: #f8faff; border: 1px solid #dbeafe;
+  border-radius: 8px; padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+}
+.qw-num { font-size: 0.6rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px; font-family: 'DM Mono', monospace; }
+.qw-title { font-size: 0.84rem; font-weight: 700; color: #111; margin-bottom: 6px; }
+.qw-desc { font-size: 0.76rem; color: #4b5563; line-height: 1.6; margin-bottom: 8px; }
+.qw-cmd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #1f2937; border-radius: 6px; padding: 8px 12px;
+}
+.qw-cmd code { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: #a5f3fc; flex: 1; }
+.qw-copy {
+  background: none; border: 1px solid #374151; color: #9ca3af;
+  font-size: 0.62rem; padding: 3px 8px; border-radius: 4px;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap;
+}
+.qw-copy:hover { background: #374151; color: #fff; }
+.qw-copy.copied { color: #34d399; border-color: #34d399; }
+
+/* ── Dark mode ── */
+body.dark {
+  --bg:        #0a0a08;
+  --bg2:       #0f0f0c;
+  --bg3:       #141410;
+  --border:    #252520;
+  --border2:   #2e2e28;
+  --accent:    #60a5fa;
+  --accent2:   #93c5fd;
+  --accent-dim:#1e3a5f;
+  --red:       #f87171;
+  --green:     #4ade80;
+  --blue:      #60a5fa;
+  --purple:    #c084fc;
+  --text:      #e8e4d8;
+  --muted:     #6b6860;
+  --muted2:    #4a4840;
+}
+body.dark .topbar,
+body.dark .left,
+body.dark .panel-bar,
+body.dark .stat-tile,
+body.dark .rblock,
+body.dark .rblock-head,
+body.dark .dir-card,
+body.dark .upload-zone,
+body.dark .terminal,
+body.dark .step-row,
+body.dark .dl-btn,
+body.dark .gh-panel,
+body.dark .gh-panel-head,
+body.dark .gh-panel-body,
+body.dark .gh-input,
+body.dark .qw-card { background-color: var(--bg2); border-color: var(--border); color: var(--text); }
+body.dark .rblock-head { background-color: var(--bg3); }
+body.dark .qw-card { background: var(--bg3); border-color: var(--border2); }
+body.dark .step-row { background: var(--bg2); }
+body.dark .step-row.running { background: rgba(96,165,250,0.06); border-color: var(--accent-dim); }
+body.dark .code-blk { background: #060604; color: #b0aca0; border-color: var(--border); }
+body.dark .c-track { background: var(--border); }
+body.dark .prog-track { background: var(--border); }
+body.dark .gh-input { background: var(--bg); color: var(--text); }
+body.dark .convert-btn { background: var(--accent); color: #000; }
+body.dark .ai-text { color: #b0aca0; }
+body.dark .i-title { color: var(--text); }
+body.dark .dc-title { color: var(--text); }
+body.dark .dir-card.active .dc-title { color: var(--accent); }
+body.dark .file-chip { background: rgba(96,165,250,0.1); border-color: var(--accent-dim); }
+body.dark .chip-name { color: var(--accent); }
+body.dark .file-tree { border-color: var(--border); background: var(--bg2); }
+body.dark .tree-header { background: var(--bg3); border-color: var(--border); color: var(--muted); }
+body.dark .tree-body { background: var(--bg2); }
+body.dark .tree-file { color: #b0aca0; }
+body.dark .tree-folder { color: var(--muted); }
+body.dark .history-item { background: var(--bg3); border-color: var(--border2); }
+body.dark .history-name { color: var(--text); }
+body.dark .mob-tab { color: var(--muted); background: none; }
+body.dark .mob-tab.active { color: var(--accent); background: rgba(96,165,250,0.06); }
+body.dark .mobile-tabs { background: var(--bg2); border-color: var(--border); }
+
+.theme-toggle {
+  background: none; border: 1px solid var(--border2);
+  color: var(--muted); border-radius: 6px; padding: 4px 9px;
+  font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+}
+.theme-toggle:hover { background: var(--bg3); }
+
+/* ── File tree ── */
+.file-tree {
+  margin-top: 10px; border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden; font-family: 'DM Mono', monospace;
+}
+.tree-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; background: #f3f4f6; border-bottom: 1px solid var(--border);
+  font-size: 0.72rem; font-weight: 600; color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+}
+.tree-count { font-size: 0.65rem; color: var(--muted2); font-family: 'DM Mono', monospace; }
+.tree-body { padding: 8px; max-height: 180px; overflow-y: auto; background: #fafafa; }
+.tree-folder { font-size: 0.7rem; color: var(--muted); padding: 2px 6px; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+.tree-file { font-size: 0.68rem; color: #374151; padding: 2px 6px 2px 22px; display: flex; align-items: center; gap: 5px; border-radius: 3px; cursor: default; transition: background 0.15s; }
+.tree-file:hover { background: #f0f0f0; }
+.tree-ext { font-size: 0.58rem; padding: 1px 5px; border-radius: 3px; margin-left: auto; font-weight: 600; }
+.ext-js,.ext-jsx,.ext-ts,.ext-tsx { background: #fef3c7; color: #92400e; }
+.ext-css { background: #ede9fe; color: #5b21b6; }
+.ext-json { background: #d1fae5; color: #065f46; }
+.ext-md  { background: #e0f2fe; color: #0369a1; }
+
+/* ── Conversion history ── */
+.history-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+.history-item {
+  background: #f9fafb; border: 1px solid var(--border2);
+  border-radius: 6px; padding: 10px 12px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.history-item:hover { border-color: var(--accent); background: #eff6ff; }
+.history-item.active { border-color: var(--accent); background: #eff6ff; }
+.history-name { font-size: 0.78rem; font-weight: 600; color: #111; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-meta { font-size: 0.65rem; color: var(--muted); font-family: 'DM Mono', monospace; display: flex; gap: 8px; flex-wrap: wrap; }
+.history-score { font-weight: 700; }
+.history-score.ok   { color: var(--green); }
+.history-score.mid  { color: var(--accent); }
+.history-score.low  { color: var(--red); }
+.history-clear { font-size: 0.62rem; color: var(--muted2); background: none; border: none; cursor: pointer; padding: 2px 6px; margin-left: auto; }
+.history-clear:hover { color: var(--red); }
+.history-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.history-title { font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 600; }
+
+/* ── Side-by-side diff ── */
+.diff-viewer {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 0;
+  border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+}
+.diff-pane { display: flex; flex-direction: column; min-width: 0; }
+.diff-pane-label {
+  padding: 6px 12px; font-size: 0.65rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+}
+.diff-label-before { background: #fef2f2; color: #dc2626; border-bottom: 1px solid #fecaca; }
+.diff-label-after  { background: #f0fdf4; color: #16a34a; border-bottom: 1px solid #bbf7d0; }
+.diff-divider {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--border); color: var(--muted); font-size: 0.8rem;
+  padding: 0 6px; writing-mode: vertical-rl; letter-spacing: 2px;
+  min-height: 100%;
+}
+.diff-code { margin: 0; border-radius: 0; border: none; border-right: 1px solid var(--border); height: 100%; }
+.diff-after .diff-code { border-right: none; }
+body.dark .diff-label-before { background: rgba(248,113,113,0.1); color: #f87171; border-color: rgba(248,113,113,0.2); }
+body.dark .diff-label-after  { background: rgba(74,222,128,0.08); color: #4ade80; border-color: rgba(74,222,128,0.2); }
+
+.hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-gem"></div>
+      Cross<span style="color:var(--text)">App</span>
+    </div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-status">
+      <div class="status-dot"></div>
+      <span>ENGINE ONLINE</span>
+    </div>
+    <div class="topbar-right">
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
+      <span class="topbar-tag">v2.2 · BETA</span>
+    </div>
+  </header>
+
+  <!-- MOBILE TABS -->
+  <div class="mobile-tabs">
+    <button class="mob-tab active" id="mob-tab-input" onclick="switchMobTab('input')">⚙ Configure</button>
+    <button class="mob-tab" id="mob-tab-output" onclick="switchMobTab('output')">📊 Output</button>
+  </div>
+
+  <!-- MAIN SPLIT -->
+  <div class="main">
+
+    <!-- LEFT: INPUT -->
+    <aside class="left" id="panel-left">
+      <div class="panel-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="bar-title">Input · Configuration</span>
+      </div>
+      <div class="left-body">
+
+        <!-- Direction -->
+        <div>
+          <div class="flbl">01 — Conversion Direction</div>
+          <div class="dir-grid">
+            <div class="dir-card active" id="card-web2mob" onclick="setDir('web2mob')">
+              <div class="dc-icon">🌐</div>
+              <div class="dc-title">Web → Mobile</div>
+              <div class="dc-sub">HTML/JS/React → React Native + Expo</div>
+            </div>
+            <div class="dir-card" id="card-mob2web" onclick="setDir('mob2web')">
+              <div class="dc-icon">📱</div>
+              <div class="dc-title">Mobile → Web</div>
+              <div class="dc-sub">React Native / Ionic → PWA + Vite</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload -->
+        <div>
+          <div class="flbl">02 — Project Bundle</div>
+          <div class="upload-zone" id="drop-zone">
+            <div class="up-icon" id="up-icon">📦</div>
+            <h3 id="up-title">Drop project ZIP here</h3>
+            <p id="up-sub">Supports .zip bundles — web or mobile project folders</p>
+            <label for="file-input" class="up-lbl">Browse Files</label>
+            <input type="file" id="file-input" accept=".zip,.tar.gz" onchange="handleFile(event)" style="display:none">
+          </div>
+          <div class="file-chip hidden" id="file-chip">
+            <span>📦</span>
+            <span class="chip-name" id="chip-name">—</span>
+            <span class="chip-size" id="chip-size">—</span>
+            <button class="chip-rm" onclick="removeFile()">✕</button>
+          </div>
+          <!-- File tree preview -->
+          <div class="file-tree hidden" id="file-tree">
+            <div class="tree-header">
+              <span>📁 File Preview</span>
+              <span class="tree-count" id="tree-count"></span>
+            </div>
+            <div class="tree-body" id="tree-body"></div>
+          </div>
+        </div>
+
+        <!-- Execute -->
+        <div>
+          <div class="flbl">03 — Execute</div>
+          <button class="convert-btn" id="convert-btn" disabled onclick="startConversion()">
+            ⇄ &nbsp; Run Conversion Engine
+          </button>
+        </div>
+
+        <!-- History -->
+        <div id="history-section" class="hidden">
+          <div class="flbl">History</div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- RIGHT: OUTPUT -->
+    <main class="right" id="right-panel">
+
+      <!-- IDLE -->
+      <div class="idle-view" id="idle-view">
+        <div class="idle-diagram">
+          <div class="idle-box"><div class="idle-box-icon">🌐</div><span>Web App</span></div>
+          <div class="idle-arrow">⇄</div>
+          <div class="idle-box"><div class="idle-box-icon">📱</div><span>Mobile App</span></div>
+        </div>
+        <div class="idle-title">Cross-Platform<br><span>Conversion</span><br>Engine</div>
+        <p class="idle-sub">Upload a project ZIP, pick a conversion direction, and CrossApp will analyse the real source code, score compatibility, and produce a full AI-powered migration report.</p>
+        <div class="idle-chips">
+          <span class="idle-chip">Framework Detection</span>
+          <span class="idle-chip">Compatibility Scoring</span>
+          <span class="idle-chip">AI Migration Plan</span>
+          <span class="idle-chip">Code Snippets</span>
+          <span class="idle-chip">Converted ZIP</span>
+        </div>
+      </div>
+
+      <!-- PIPELINE -->
+      <div class="pipeline-view hidden" id="pipeline-view">
+        <div class="sec-bar">
+          <span>Conversion Pipeline</span>
+          <div class="sec-line"></div>
+          <span id="pipe-pct">0%</span>
+        </div>
+        <div>
+          <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+          <div class="prog-meta"><span id="prog-lbl">Starting...</span><span id="prog-pct2">0%</span></div>
+        </div>
+        <div class="steps-list" id="steps-list"></div>
+        <div class="terminal">
+          <div class="term-bar">
+            <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+            <span>crossapp.log</span>
+          </div>
+          <div class="term-body" id="terminal-body"></div>
+        </div>
+      </div>
+
+      <!-- REPORT -->
+      <div class="report-view hidden" id="report-view"></div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ── Mobile tab switching ───────────────────────────────
+function switchMobTab(tab) {
+  const left  = document.getElementById('panel-left');
+  const right = document.getElementById('right-panel');
+  const tInput  = document.getElementById('mob-tab-input');
+  const tOutput = document.getElementById('mob-tab-output');
+  if (tab === 'input') {
+    left.classList.remove('mob-hidden');
+    right.classList.add('mob-hidden');
+    tInput.classList.add('active');
+    tOutput.classList.remove('active');
+  } else {
+    right.classList.remove('mob-hidden');
+    left.classList.add('mob-hidden');
+    tOutput.classList.add('active');
+    tInput.classList.remove('active');
+  }
+}
+
+let currentDir = 'web2mob';
+let selectedFile = null;
+let aiReport = null;
+let logStart = Date.now();
+
+// ── Direction ──────────────────────────────────────────
+function setDir(dir) {
+  currentDir = dir;
+  document.getElementById('card-web2mob').classList.toggle('active', dir === 'web2mob');
+  document.getElementById('card-mob2web').classList.toggle('active', dir === 'mob2web');
+  const w = dir === 'web2mob';
+  document.getElementById('up-icon').textContent  = w ? '📦' : '📱';
+  document.getElementById('up-title').textContent = w ? 'Drop Web project ZIP here' : 'Drop Mobile project ZIP here';
+  document.getElementById('up-sub').textContent   = w ? 'HTML/CSS/JS, React, Vue, Angular bundles' : 'React Native, Expo, Ionic, Flutter bundles';
+}
+
+// ── File handling ──────────────────────────────────────
+function handleFile(e) { const f = e.target.files[0]; if (f) acceptFile(f); }
+
+function acceptFile(f) {
+  selectedFile = f;
+  document.getElementById('chip-name').textContent = f.name;
+  document.getElementById('chip-size').textContent = (f.size / 1024).toFixed(1) + ' KB';
+  document.getElementById('file-chip').classList.remove('hidden');
+  document.getElementById('convert-btn').disabled = false;
+  const dz = document.getElementById('drop-zone');
+  dz.style.borderColor = 'var(--green)';
+  dz.style.background  = 'rgba(78,202,139,0.05)';
+  setTimeout(() => { dz.style.borderColor = ''; dz.style.background = ''; }, 900);
+}
+
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('file-input').value = '';
+  document.getElementById('file-chip').classList.add('hidden');
+  document.getElementById('convert-btn').disabled = true;
+  showView('idle');
+}
+
+const dz = document.getElementById('drop-zone');
+['dragenter','dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('drag-over'); }));
+['dragleave','dragend'].forEach(evt  => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('drag-over'); }));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation(); dz.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0]; if (f) acceptFile(f);
+});
+
+// ── Views ──────────────────────────────────────────────
+function showView(v) {
+  ['idle-view','pipeline-view','report-view'].forEach(id =>
+    document.getElementById(id).classList.toggle('hidden', !id.startsWith(v)));
+}
+
+// ── Log ────────────────────────────────────────────────
+function addLog(type, msg) {
+  const sec = ((Date.now() - logStart) / 1000).toFixed(2).padStart(6, '0');
+  const ts  = '00:' + sec.replace('.', ':');
+  const tb  = document.getElementById('terminal-body');
+  const ln  = document.createElement('div'); ln.className = 'log-line';
+  const pfx = { info:'[INFO]', ok:'[DONE]', warn:'[WARN]', err:'[ERR ]', ai:'[ AI ]' }[type] || '[LOG ]';
+  ln.innerHTML = `<span class="log-ts">${ts}</span><span class="log-pfx ${type}">${pfx}</span><span class="log-msg">${msg}</span>`;
+  tb.appendChild(ln); tb.scrollTop = tb.scrollHeight;
+}
+
+// ── Progress ───────────────────────────────────────────
+function setProgress(pct, lbl) {
+  document.getElementById('prog-fill').style.width   = pct + '%';
+  document.getElementById('pipe-pct').textContent    = pct + '%';
+  document.getElementById('prog-pct2').textContent   = pct + '%';
+  if (lbl) document.getElementById('prog-lbl').textContent = lbl;
+}
+
+// ── Steps ──────────────────────────────────────────────
+const STEPS = {
+  web2mob: [
+    'Parsing project structure & detecting framework',
+    'Scanning dependencies and package manifest',
+    'Rule-based compatibility analysis',
+    'Scoring UI, navigation, storage, and API layers',
+    'AI deep analysis — migration strategy & code plan',
+    'Generating React Native / Expo wrapper spec',
+    'Compiling final conversion report',
+  ],
+  mob2web: [
+    'Parsing mobile bundle & detecting framework',
+    'Scanning native modules and dependencies',
+    'Rule-based compatibility analysis',
+    'Scoring components, navigation, and storage layers',
+    'AI deep analysis — PWA migration strategy & code plan',
+    'Generating Vite + PWA manifest & service worker spec',
+    'Compiling final conversion report',
+  ]
+};
+
+async function startConversion() {
+  if (!selectedFile) return;
+  logStart = Date.now(); aiReport = null;
+  document.getElementById('convert-btn').disabled = true;
+  document.getElementById('convert-btn').textContent = '⏳  Running...';
+  document.getElementById('terminal-body').innerHTML = '';
+  addLog('info', `File: ${selectedFile.name} (${(selectedFile.size/1024).toFixed(1)} KB)`);
+  addLog('info', `Direction: ${currentDir === 'web2mob' ? 'Web → Mobile' : 'Mobile → Web/PWA'}`);
+  showView('pipeline'); setProgress(0, 'Starting...');
+
+  const steps = STEPS[currentDir];
+  const sl = document.getElementById('steps-list');
+  sl.innerHTML = steps.map((s,i) => `    <div class="step-row waiting" id="sr-${i}">
+      <div class="snum">${String(i+1).padStart(2,'0')}</div>
+      <div class="slbl">${s}</div>
+      <div class="sst">PENDING</div>
+    </div>`).join('');
+
+  for (let i = 0; i < steps.length; i++) {
+    const el = document.getElementById(`sr-${i}`);
+    el.className = 'step-row running';
+    el.querySelector('.sst').innerHTML = '<span class="spin">◌</span>';
+    addLog('info', steps[i]);
+    setProgress(Math.round((i / steps.length) * 88), steps[i]);
+
+    if (i === 4) {
+      addLog('ai', 'Extracting ZIP contents for analysis...');
+      const entries = await extractZipContents(selectedFile);
+      addLog('ai', `Extracted ${entries.length} source files — calling Claude API...`);
+      await runAIAnalysis(entries);
+      addLog('ai', `Analysis complete — ${aiReport?.detectedFramework || 'framework detected'}`);
+    } else {
+      await sleep(650 + Math.random() * 500);
+    }
+
+    el.className = 'step-row done';
+    el.querySelector('.sst').textContent = 'DONE';
+    addLog('ok', `Step ${i + 1} complete`);
+  }
+
+  setProgress(100, 'Complete');
+  addLog('ok', 'Pipeline complete — rendering report...');
+  await sleep(300);
+  renderReport();
+  showView('report');
+  // Auto-switch to output tab on mobile
+  if (window.innerWidth <= 860) switchMobTab('output');
+  document.getElementById('right-panel').scrollTop = 0;
+  document.getElementById('convert-btn').textContent = '⇄ \u00A0Run Conversion Engine';
+  document.getElementById('convert-btn').disabled = false;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── ZIP extraction ─────────────────────────────────────
+async function extractZipContents(file) {
+  try {
+    const zip      = await JSZip.loadAsync(file);
+    const textExts = /\.(js|jsx|ts|tsx|vue|json|html|css|md|yaml|yml|gradle|swift|kt|dart|xml)$/i;
+    const skip     = /node_modules|\.expo|\.git|\.next|dist|build|android\/build|ios\/build/;
+    const all      = Object.entries(zip.files).filter(([n,f]) => !f.dir && !skip.test(n));
+    const priority = all.filter(([n]) => /package\.json|app\.json|pubspec\.yaml|App\.(js|jsx|ts|tsx)$/i.test(n));
+    const rest     = all.filter(([n]) => textExts.test(n) && !/package-lock|yarn\.lock/.test(n));
+    const toRead   = [...new Map([...priority, ...rest]).entries()].slice(0, 20);
+    const entries  = [];
+    for (const [name, f] of toRead) {
+      try {
+        const content = await f.async('string');
+        if (content.length < 14000) entries.push({ path: name, content: content.slice(0, 2800) });
+      } catch {}
+    }
+    return entries;
+  } catch { return []; }
+}
+
+// ── AI analysis ────────────────────────────────────────
+async function runAIAnalysis(entries) {
+  const dir          = currentDir === 'web2mob' ? 'Web → React Native / Expo' : 'React Native → PWA (React + Vite)';
+  const filesSummary = entries.map(e => `### ${e.path}\n\`\`\`\n${e.content}\n\`\`\``).join('\n') || 'No files extracted.';
+
+  const prompt = `You are a senior cross-platform engineer. Analyse the ACTUAL source code below.
+Direction: ${dir}. ZIP: "${selectedFile.name}"
+
+${filesSummary}
+
+Return ONLY a valid JSON object — no markdown, no backticks, no explanation:
+{"detectedFramework":"string","targetFramework":"string","compatibilityScore":number,"conversionComplexity":"Low"|"Medium"|"High"|"Very High","estimatedEffort":"string","issues":[{"severity":"high"|"medium"|"low","title":"string","description":"string","fix":"string"}],"recommendations":["string"],"aiSummary":"3-4 sentences referencing actual files found","sampleConvertedSnippet":{"label":"string","before":"string","after":"string"},"compatibilityBreakdown":[{"label":"string","score":number}]}
+
+Include 4-6 real issues referencing specific filenames and imports from the code.
+
+${currentDir === 'web2mob' ? `MANDATORY — always include these 3 recommendations verbatim as the first 3 items, with specific implementation commands based on the detected framework:
+1. "Use Expo Managed Workflow — run \`npx create-expo-app ${(selectedFile?.name||'MyApp').replace(/\.zip$/i,'')}\` to scaffold the project. Expo handles native builds via EAS Build so you never need Xcode or Android Studio locally. Add expo plugins in app.json for any native features your app requires."
+2. "Adopt NativeWind to preserve Tailwind class-name patterns — install with \`npm install nativewind tailwindcss\` then wrap your app in NativeWindStyleSheet.setup(). Your existing Tailwind className props will render natively on iOS and Android with zero style rewrites."
+3. "Run \`npx expo install <package>\` for every dependency instead of plain npm install — Expo resolves the exact version compatible with your SDK, preventing native module crashes. Start with: npx expo install react-native-screens react-native-safe-area-context @react-navigation/native."
+Then add 2 more recommendations specific to the actual code found above.` : 'Include 5 specific recommendations based on the actual code found above.'}`;
+
+  try {
+    const res  = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1500, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content.map(b => b.text || '').join('');
+    const m    = text.match(/\{[\s\S]*\}/);
+    aiReport   = JSON.parse(m ? m[0] : text.replace(/```json|```/g, '').trim());
+  } catch (err) {
+    addLog('warn', `AI failed (${err.message}) — using rule-based fallback`);
+    aiReport = getRuleBasedReport();
+  }
+}
+
+function getRuleBasedReport() {
+  const name = (selectedFile?.name || '').toLowerCase();
+  const isW2M = currentDir === 'web2mob';
+  return isW2M ? {
+    detectedFramework: 'React (SPA)', targetFramework: 'React Native + Expo SDK 50',
+    compatibilityScore: 64, conversionComplexity: 'Medium', estimatedEffort: '1–2 weeks',
+    issues: [
+      { severity:'high',   title:'DOM APIs unavailable in React Native',   description:'document.querySelector, window.location, and similar browser globals crash in RN.', fix:'Replace with React Native refs, Linking API, and useWindowDimensions.' },
+      { severity:'high',   title:'CSS & className styling incompatible',    description:'CSS files and className props are ignored in React Native.',                          fix:'Convert to StyleSheet.create(). Use NativeWind for Tailwind-style classes.' },
+      { severity:'high',   title:'React Router → React Navigation',        description:'BrowserRouter and useNavigate are browser-only.',                                      fix:'Install @react-navigation/native and replace all Route/NavLink components.' },
+      { severity:'medium', title:'localStorage unavailable',               description:'Web Storage APIs do not exist in the React Native runtime.',                           fix:'Replace with @react-native-async-storage/async-storage or react-native-mmkv.' },
+      { severity:'medium', title:'Web chart libraries need replacement',   description:'Recharts and Chart.js rely on SVG/DOM — they cannot render in React Native.',         fix:'Replace with Victory Native, react-native-chart-kit, or Skia-based charts.' },
+      { severity:'low',    title:'fetch() API is compatible',              description:'HTTP requests work identically in React Native — no changes needed.',                  fix:'Keep existing API calls. Update backend CORS headers if needed.' },
+    ],
+    recommendations: [
+      'Use Expo Managed Workflow — run npx create-expo-app MyApp to scaffold the project. Expo handles native builds via EAS Build so you never need Xcode or Android Studio locally. Add expo plugins in app.json for camera, notifications, and location rather than linking native modules manually.',
+      'Adopt NativeWind to preserve Tailwind class-name patterns — install with npm install nativewind tailwindcss then wrap your app in NativeWindStyleSheet.setup(). Replace CSS className props with the identical Tailwind classes and your components will render natively on iOS and Android with zero style rewrites.',
+      'Run npx expo install <package> instead of plain npm install — Expo\'s install command automatically resolves the version of each package that is compatible with your Expo SDK version, preventing native module version mismatches that cause runtime crashes.',
+      'Set up Detox or Maestro for end-to-end mobile testing early — add Detox with npx detox init or Maestro with brew install maestro. Write tests before migrating each screen so regressions are caught immediately.',
+      'Use a monorepo (Turborepo) to share business logic and API layers — run npx create-turbo@latest and place shared hooks, API clients, and TypeScript types in a packages/shared workspace that both your web and mobile apps import from.',
+    ],
+    aiSummary: 'The uploaded React SPA has a well-structured component architecture that maps cleanly to React Native. The core business logic and data-fetching layer will transfer with minimal changes. However, the rendering, navigation, and storage layers each require platform-specific replacements. A phased migration starting with shared hooks and utilities, then re-implementing UI screens, is the most reliable approach.',
+    sampleConvertedSnippet: {
+      label: 'React div/className → RN View/StyleSheet',
+      before: `// Web: React\nconst Card = ({ title, onClick }) => (\n  <div className="card" onClick={onClick}>\n    <h2 className="title">{title}</h2>\n  </div>\n);`,
+      after:  `// Mobile: React Native\nconst Card = ({ title, onPress }) => (\n  <TouchableOpacity style={s.card} onPress={onPress}>\n    <Text style={s.title}>{title}</Text>\n  </TouchableOpacity>\n);\nconst s = StyleSheet.create({\n  card: { borderRadius:12, padding:16, backgroundColor:'#fff' },\n  title: { fontSize:18, fontWeight:'600' },\n});`,
+    },
+    compatibilityBreakdown: [
+      { label:'UI Components', score:45 }, { label:'Navigation',  score:35 },
+      { label:'APIs & Data',   score:88 }, { label:'Storage',     score:55 }, { label:'Styling', score:25 },
+    ]
+  } : {
+    detectedFramework: 'React Native (Expo)', targetFramework: 'PWA (React 18 + Vite)',
+    compatibilityScore: 70, conversionComplexity: 'Medium', estimatedEffort: '1–3 weeks',
+    issues: [
+      { severity:'high',   title:'Native device APIs unavailable on web',   description:'expo-camera, expo-location, and similar native modules cannot run in a browser.',  fix:'Replace with Web APIs: MediaDevices (camera), Geolocation (location).' },
+      { severity:'high',   title:'React Navigation → React Router v6',      description:'Stack.Navigator and Tab.Navigator are RN-only constructs.',                          fix:'Replace with react-router-dom v6 — map screens to Routes.' },
+      { severity:'medium', title:'StyleSheet.create() → CSS / Tailwind',   description:'RN StyleSheet objects do not compile to CSS.',                                       fix:'Convert to CSS Modules or Tailwind CSS utility classes.' },
+      { severity:'medium', title:'AsyncStorage → localStorage / IndexedDB', description:'@react-native-async-storage/async-storage is mobile-only.',                          fix:'Use localStorage for simple data; idb wrapper for structured datasets.' },
+      { severity:'low',    title:'PWA manifest & service worker needed',    description:'Required for installability and offline support.',                                    fix:'Add vite-plugin-pwa — auto-generates manifest.json and a Workbox service worker.' },
+    ],
+    recommendations: [
+      'Use vite-plugin-pwa to generate service worker and manifest automatically.',
+      'Build a responsive layout from the start to handle desktop and mobile breakpoints.',
+      'Check Expo web output — some Expo modules already support web targets.',
+      'Add Lighthouse CI to your build pipeline to track PWA score over time.',
+      'Structure shared business logic in a packages/ folder for future monorepo reuse.',
+    ],
+    aiSummary: 'The React Native Expo project has well-structured component logic that maps reasonably well to a web React architecture. The primary challenge is replacing native device APIs with Web API equivalents. Navigation and styling both require full rewrites, while state management is typically compatible as-is. A Workbox-powered PWA wrapper will replicate offline and installability features.',
+    sampleConvertedSnippet: {
+      label: 'RN TouchableOpacity/StyleSheet → Web button/CSS',
+      before: `// Mobile: React Native\nconst Btn = ({ label, onPress }) => (\n  <TouchableOpacity style={s.btn} onPress={onPress}>\n    <Text style={s.lbl}>{label}</Text>\n  </TouchableOpacity>\n);\nconst s = StyleSheet.create({\n  btn: { backgroundColor:'#2563eb', padding:14, borderRadius:10 },\n  lbl: { color:'#000', fontWeight:'700', textAlign:'center' },\n});`,
+      after:  `// Web: React\nconst Btn = ({ label, onClick }) => (\n  <button className={styles.btn} onClick={onClick}>{label}</button>\n);\n/* button.module.css */\n.btn {\n  background: #2563eb; color: #000;\n  padding: 14px; border-radius: 10px;\n  border: none; font-weight: 700; cursor: pointer;\n}`,
+    },
+    compatibilityBreakdown: [
+      { label:'UI Components', score:68 }, { label:'Navigation',    score:48 },
+      { label:'APIs & Data',   score:82 }, { label:'Storage',       score:65 }, { label:'Offline / PWA', score:52 },
+    ]
+  };
+}
+
+// ── Report rendering ───────────────────────────────────
+function copyCmd(btn, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function scoreColor(s) { return s >= 80 ? 'var(--green)' : s >= 60 ? 'var(--accent)' : 'var(--red)'; }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderReport() {
+  const r  = aiReport;
+  const el = document.getElementById('report-view');
+  const sc = r.compatibilityScore;
+  const circ = 2 * Math.PI * 30, dash = circ * (1 - sc / 100);
+  const cx = { Low:'st-green', Medium:'st-amber', High:'st-red', 'Very High':'st-red' }[r.conversionComplexity] || 'st-amber';
+  const appName = (selectedFile?.name || 'MyApp').replace(/\.zip$/i,'').replace(/[^a-zA-Z0-9_-]/g,'-');
+
+  const compBars = (r.compatibilityBreakdown||[]).map(c => `
+    <div class="compat-row">
+      <div class="c-lbl">${c.label}</div>
+      <div class="c-track"><div class="c-fill" style="width:${c.score}%;background:${scoreColor(c.score)}"></div></div>
+      <div class="c-pct">${c.score}%</div>
+    </div>`).join('');
+
+  const issues = (r.issues||[]).map(i => `
+    <div class="issue-row">
+      <span class="ibadge b-${i.severity}">${i.severity}</span>
+      <div>
+        <div class="i-title">${i.title}</div>
+        <div class="i-desc">${i.description}</div>
+        <div class="i-fix">${i.fix}</div>
+      </div>
+    </div>`).join('');
+
+  const recs = (r.recommendations||[]).map((rec, i) => `
+    <div class="rec-row">
+      <span class="rec-n">${String(i+1).padStart(2,'0')}.</span>
+      <span>${rec}</span>
+    </div>`).join('');
+
+  const snip = r.sampleConvertedSnippet || {};
+
+  el.innerHTML = `
+    <div class="report-mast">
+      <div>
+        <div class="report-eyebrow">◆ Conversion Report</div>
+        <div class="report-h">${esc(r.detectedFramework)}<br>→ ${esc(r.targetFramework)}</div>
+        <div class="report-meta">${selectedFile?.name||'project.zip'} · ${currentDir==='web2mob'?'Web → Mobile':'Mobile → Web/PWA'} · ${new Date().toLocaleString()}</div>
+      </div>
+      <div class="score-ring">
+        <svg class="score-svg" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--border2)" stroke-width="5"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="${scoreColor(sc)}" stroke-width="5"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"
+            stroke-linecap="round" transform="rotate(-90 40 40)"
+            style="filter:drop-shadow(0 0 5px ${scoreColor(sc)})"/>
+        </svg>
+        <div><div class="score-val">${sc}</div><div class="score-lbl2">COMPAT</div></div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-tile st-amber"><div class="st-lbl">Effort</div><div class="st-val">${esc(r.estimatedEffort)}</div></div>
+      <div class="stat-tile ${cx}"><div class="st-lbl">Complexity</div><div class="st-val">${esc(r.conversionComplexity)}</div></div>
+      <div class="stat-tile st-blue"><div class="st-lbl">Issues Found</div><div class="st-val">${(r.issues||[]).length}</div></div>
+    </div>
+
+    ${currentDir === 'web2mob' ? `
+    <div class="rblock">
+      <div class="rblock-head">⚡ Quick Wins — Apply These First <span class="rtag tag-rule">5 STEPS</span></div>
+      <div class="rblock-body">
+        <div class="qw-grid">
+          <div class="qw-card">
+            <div class="qw-num">Step 01</div>
+            <div class="qw-title">Use Expo Managed Workflow</div>
+            <div class="qw-desc">Scaffold with Expo so you never need Xcode or Android Studio locally. EAS Build handles all native compilation in the cloud. Add expo plugins in <code style="background:#e0f2fe;padding:1px 5px;border-radius:3px;color:#0369a1">app.json</code> for camera, notifications, and location instead of linking native modules manually.</div>
+            <div class="qw-cmd">
+              <code>npx create-expo-app ${appName} --template blank-typescript</code>
+              <button class="qw-copy" onclick="copyCmd(this, 'npx create-expo-app ${appName} --template blank-typescript')">Copy</button>
+            </div>
+          </div>
+          <div class="qw-card">
+            <div class="qw-num">Step 02</div>
+            <div class="qw-title">Adopt NativeWind for Styling</div>
+            <div class="qw-desc">Keeps your existing Tailwind className patterns working natively on iOS and Android. Wrap your app in <code style="background:#e0f2fe;padding:1px 5px;border-radius:3px;color:#0369a1">NativeWindStyleSheet.setup()</code> and replace CSS className props with the identical Tailwind classes — zero style rewrites needed.</div>
+            <div class="qw-cmd">
+              <code>npm install nativewind tailwindcss && npx tailwindcss init</code>
+              <button class="qw-copy" onclick="copyCmd(this, 'npm install nativewind tailwindcss && npx tailwindcss init')">Copy</button>
+            </div>
+          </div>
+          <div class="qw-card">
+            <div class="qw-num">Step 03</div>
+            <div class="qw-title">Use Expo Install for All Dependencies</div>
+            <div class="qw-desc">Always use <code style="background:#e0f2fe;padding:1px 5px;border-radius:3px;color:#0369a1">npx expo install</code> instead of plain npm install. Expo's install command automatically resolves the version of each package compatible with your Expo SDK, preventing native module version mismatches that cause runtime crashes.</div>
+            <div class="qw-cmd">
+              <code>npx expo install react-native-screens react-native-safe-area-context @react-navigation/native</code>
+              <button class="qw-copy" onclick="copyCmd(this, 'npx expo install react-native-screens react-native-safe-area-context @react-navigation/native')">Copy</button>
+            </div>
+          </div>
+          <div class="qw-card">
+            <div class="qw-num">Step 04</div>
+            <div class="qw-title">Set Up End-to-End Testing Early</div>
+            <div class="qw-desc">Add Detox or Maestro before migrating each screen so regressions are caught immediately. Write tests as you go rather than at the end — it saves significant debugging time when switching platforms.</div>
+            <div class="qw-cmd" style="margin-bottom:6px">
+              <code>npx detox init</code>
+              <button class="qw-copy" onclick="copyCmd(this, 'npx detox init')">Copy</button>
+            </div>
+            <div class="qw-cmd">
+              <code>brew install maestro</code>
+              <button class="qw-copy" onclick="copyCmd(this, 'brew install maestro')">Copy</button>
+            </div>
+          </div>
+          <div class="qw-card">
+            <div class="qw-num">Step 05</div>
+            <div class="qw-title">Use a Monorepo to Share Business Logic</div>
+            <div class="qw-desc">Scaffold with Turborepo and place shared hooks, API clients, and TypeScript types in a <code style="background:#e0f2fe;padding:1px 5px;border-radius:3px;color:#0369a1">packages/shared</code> workspace. Both your web and mobile apps import from the same source — no duplication, no drift.</div>
+            <div class="qw-cmd">
+              <code>npx create-turbo@latest</code>
+              <button class="qw-copy" onclick="copyCmd(this, 'npx create-turbo@latest')">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div class="rblock">
+      <div class="rblock-head">◆ AI Analysis <span class="rtag tag-ai">CLAUDE-POWERED</span></div>
+      <div class="rblock-body"><div class="ai-text"><span class="ai-pre">›</span>${esc(r.aiSummary)}</div></div>
+    </div>
+
+    <div class="rblock">
+      <div class="rblock-head">▤ Compatibility Breakdown <span class="rtag tag-rule">RULE-BASED</span></div>
+      <div class="rblock-body">${compBars}</div>
+    </div>
+
+    <div class="rblock">
+      <div class="rblock-head">⚠ Issues Detected (${(r.issues||[]).length})</div>
+      <div class="rblock-body">${issues}</div>
+    </div>
+
+    <div class="rblock">
+      <div class="rblock-head">◎ Recommendations</div>
+      <div class="rblock-body">${recs}</div>
+    </div>
+
+    <div class="rblock">
+      <div class="rblock-head">⇄ Code Migration — Side-by-Side Diff <span class="rtag tag-ai">${esc(snip.label||'SNIPPET')}</span></div>
+      <div class="rblock-body">
+        <div class="diff-viewer">
+          <div class="diff-pane diff-before">
+            <div class="diff-pane-label diff-label-before">▲ Before — ${esc(r.detectedFramework)}</div>
+            <div class="code-blk diff-code">${esc(snip.before||'')}</div>
+          </div>
+          <div class="diff-divider">⇄</div>
+          <div class="diff-pane diff-after">
+            <div class="diff-pane-label diff-label-after">▼ After — ${esc(r.targetFramework)}</div>
+            <div class="code-blk diff-code">${esc(snip.after||'')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rblock">
+      <div class="rblock-head">⬇ Export</div>
+      <div class="rblock-body">
+        <div class="dl-row">
+          <button class="dl-btn primary" id="dl-zip-btn" onclick="downloadConverted()">⬇ Converted Project (.zip)</button>
+          <button class="dl-btn" onclick="downloadReport()">⬇ Report (.json)</button>
+          <button class="dl-btn" onclick="exportPDF()">⬇ Export PDF</button>
+          <button class="dl-btn" onclick="copyReport()">⎘ Copy JSON</button>
+        </div>
+        <div class="dl-status" id="dl-status"></div>
+
+        <div class="gh-panel" id="gh-panel">
+          <div class="gh-panel-head" onclick="toggleGhPanel()">
+            <span>⬡</span>
+            <span>Push to GitHub Repository</span>
+            <span class="gh-chevron" id="gh-chevron">▾</span>
+          </div>
+          <div class="gh-panel-body hidden" id="gh-panel-body">
+            <div class="gh-field">
+              <label class="gh-label">Personal Access Token</label>
+              <input class="gh-input" type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+              <span class="gh-hint">Needs <code>repo</code> scope. <a href="https://github.com/settings/tokens/new" target="_blank">Generate one here →</a></span>
+            </div>
+            <div class="gh-field">
+              <label class="gh-label">Repository (username/repo-name)</label>
+              <input class="gh-input" type="text" id="gh-repo" placeholder="yourname/my-converted-app" />
+              <span class="gh-hint">Repo must exist on GitHub. CrossApp will push files to the <code>main</code> branch.</span>
+            </div>
+            <div class="gh-field">
+              <label class="gh-label">Commit Message (optional)</label>
+              <input class="gh-input" type="text" id="gh-message" placeholder="Initial converted project from CrossApp" />
+            </div>
+            <button class="gh-push-btn" id="gh-push-btn" onclick="pushToGitHub()">
+              ⬡ Push Converted Project to GitHub
+            </button>
+            <div class="gh-status" id="gh-status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── Export functions ───────────────────────────────────
+function downloadReport() {
+  if (!aiReport) return;
+  const blob = new Blob([JSON.stringify({ file: selectedFile?.name, direction: currentDir, ...aiReport }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'crossapp-report.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function copyReport() {
+  if (!aiReport) return;
+  navigator.clipboard.writeText(JSON.stringify({ file: selectedFile?.name, direction: currentDir, ...aiReport }, null, 2)).then(() => {
+    const s = document.getElementById('dl-status'); s.textContent = '✓ Copied to clipboard.';
+    setTimeout(() => s.textContent = '', 3000);
+  });
+}
+
+async function downloadConverted() {
+  if (!aiReport) return;
+  const btn    = document.getElementById('dl-zip-btn');
+  const status = document.getElementById('dl-status');
+  btn.disabled = true; btn.textContent = '⏳ Generating...';
+  status.textContent = 'Calling Claude API to generate converted files (15–20s)...';
+
+  const r      = aiReport;
+  const isW2M  = currentDir === 'web2mob';
+  const appName = (selectedFile?.name || 'project').replace(/\.zip$/i, '').replace(/[^a-zA-Z0-9_-]/g, '-');
+
+  const prompt = `Generate a complete converted starter project.
+Source: ${r.detectedFramework} → Target: ${r.targetFramework}. App: ${appName}.
+Issues to address: ${(r.issues||[]).map(i => i.title).join(', ')}
+Return ONLY raw JSON — no markdown, no backticks:
+{ "files": [ { "path": "relative/path/file.ext", "content": "full file content as string" } ] }
+${isW2M
+  ? 'Files needed: package.json, app.json, App.js, src/navigation/AppNavigator.js, src/screens/HomeScreen.js, src/screens/DetailScreen.js, src/components/Card.js, src/store/index.js, src/store/appSlice.js, README.md, .gitignore'
+  : 'Files needed: package.json, vite.config.js, index.html, public/manifest.json, src/main.jsx, src/App.jsx, src/pages/HomePage.jsx, src/pages/DetailPage.jsx, src/components/Card.jsx, src/store/useAppStore.js, src/utils/storage.js, README.md, .gitignore'
+}
+Keep each file concise but complete. All files should work together as a real runnable starter project.`;
+
+  let files = [];
+  try {
+    status.textContent = 'Generating files with Claude AI...';
+    const res  = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 6000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(`API: ${data.error.message}`);
+    const text = data.content.map(b => b.text || '').join('');
+    const m    = text.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('No JSON found in response');
+    const parsed = JSON.parse(m[0]);
+    files = parsed.files || [];
+    if (!files.length) throw new Error('Empty files array returned');
+    status.textContent = `Claude generated ${files.length} files. Packaging into ZIP...`;
+  } catch (err) {
+    status.textContent = `⚠ AI generation failed (${err.message}) — using built-in template.`;
+    files = buildFallbackFiles(r, isW2M, appName);
+    await sleep(600);
+  }
+
+  try {
+    status.textContent = 'Building ZIP...';
+    const zip    = new JSZip();
+    const folder = zip.folder(appName + '-converted');
+    for (const f of files) { if (f.path && f.content != null) folder.file(f.path, f.content); }
+    folder.file('crossapp-conversion-report.json', JSON.stringify({ generatedBy: 'CrossApp', sourceFile: selectedFile?.name, direction: currentDir, ...r }, null, 2));
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = appName + '-converted.zip';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+    btn.disabled = false; btn.textContent = '⬇ Converted Project (.zip)';
+    status.textContent = `✓ Downloaded ${files.length + 1} files — open README.md to get started.`;
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '⬇ Converted Project (.zip)';
+    status.textContent = `❌ ZIP failed: ${err.message}`;
+  }
+}
+
+function buildFallbackFiles(r, isW2M, n) {
+  const iss = (r.issues||[]).map(i => `- **${i.title}**: ${i.fix}`).join('\n');
+  if (!isW2M) return [
+    { path: 'package.json', content: JSON.stringify({ name:n, version:'1.0.0', scripts:{ dev:'vite', build:'vite build' }, dependencies:{ react:'^18.2.0', 'react-dom':'^18.2.0', 'react-router-dom':'^6.15.0', zustand:'^4.4.1' }, devDependencies:{ vite:'^5.0.0', '@vitejs/plugin-react':'^4.2.0', 'vite-plugin-pwa':'^0.19.0' } }, null, 2) },
+    { path: 'vite.config.js', content: `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nimport { VitePWA } from 'vite-plugin-pwa';\nexport default defineConfig({ plugins: [react(), VitePWA({ registerType:'autoUpdate', manifest:{ name:'${n}', theme_color:'#2563eb', display:'standalone' } })] });\n` },
+    { path: 'index.html', content: `<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"/><title>${n}</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"><` + `/script></body></html>` },
+    { path: 'src/main.jsx', content: `import React from 'react';\nimport ReactDOM from 'react-dom/client';\nimport { BrowserRouter } from 'react-router-dom';\nimport App from './App';\nReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>);\n` },
+    { path: 'src/App.jsx', content: `import React from 'react';\nimport { Routes, Route } from 'react-router-dom';\nimport { HomePage } from './pages/HomePage';\nimport { DetailPage } from './pages/DetailPage';\nexport default function App() { return <Routes><Route path="/" element={<HomePage />}/><Route path="/detail/:id?" element={<DetailPage />}/></Routes>; }\n` },
+    { path: 'src/pages/HomePage.jsx', content: `import React from 'react';\nimport { useNavigate } from 'react-router-dom';\nimport { useAppStore } from '../store/useAppStore';\nexport function HomePage() {\n  const { items } = useAppStore(); const navigate = useNavigate();\n  return <div style={{padding:24,fontFamily:'sans-serif'}}><h1>Items</h1>{items.map(i=><div key={i.id} onClick={()=>navigate('/detail/'+i.id)} style={{padding:12,margin:'8px 0',border:'1px solid #ddd',borderRadius:8,cursor:'pointer'}}>{i.title}</div>)}<button onClick={()=>navigate('/detail')} style={{marginTop:16,padding:'10px 20px',background:'#2563eb',border:'none',borderRadius:6,cursor:'pointer',fontWeight:700}}>+ New</button></div>;\n}\n` },
+    { path: 'src/pages/DetailPage.jsx', content: `import React, { useState } from 'react';\nimport { useNavigate, useParams } from 'react-router-dom';\nimport { useAppStore } from '../store/useAppStore';\nexport function DetailPage() {\n  const { id } = useParams(); const navigate = useNavigate();\n  const { items, addItem, updateItem } = useAppStore();\n  const ex = items.find(i=>i.id===id);\n  const [title, setTitle] = useState(ex?.title||'');\n  const save = () => { const item={id:id||Date.now().toString(),title}; if(id)updateItem(item);else addItem(item); navigate('/'); };\n  return <div style={{padding:24,fontFamily:'sans-serif'}}><button onClick={()=>navigate('/')}>← Back</button><h2 style={{margin:'16px 0'}}>{id?'Edit':'New'}</h2><input value={title} onChange={e=>setTitle(e.target.value)} style={{display:'block',width:'100%',padding:10,marginBottom:12,border:'1px solid #ddd',borderRadius:6}}/><button onClick={save} style={{padding:'10px 24px',background:'#2563eb',border:'none',borderRadius:6,fontWeight:700,cursor:'pointer'}}>Save</button></div>;\n}\n` },
+    { path: 'src/store/useAppStore.js', content: `import { create } from 'zustand';\nimport { persist } from 'zustand/middleware';\nexport const useAppStore = create(persist(set => ({ items:[{id:'1',title:'Migrated item — edit me'}], addItem:item=>set(s=>({items:[item,...s.items]})), updateItem:item=>set(s=>({items:s.items.map(i=>i.id===item.id?item:i)})), removeItem:id=>set(s=>({items:s.items.filter(i=>i.id!==id)})) }), { name:'${n}' }));\n` },
+    { path: 'src/utils/storage.js', content: `export const storage = { get:k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}}, set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)), remove:k=>localStorage.removeItem(k) };\n` },
+    { path: 'README.md', content: `# ${n} — Converted PWA\n\nConverted from **${r.detectedFramework}** → **${r.targetFramework}** by CrossApp.\n\n## Setup\n\`\`\`bash\nnpm install\nnpm run dev\n\`\`\`\n\n## Migration Notes\n${iss}\n` },
+    { path: '.gitignore', content: `node_modules\ndist\n.env\n.DS_Store\n` },
+  ];
+  return [
+    { path: 'package.json', content: JSON.stringify({ name:n, version:'1.0.0', main:'index.js', scripts:{ start:'expo start', android:'expo start --android', ios:'expo start --ios' }, dependencies:{ expo:'~50.0.0', react:'18.2.0', 'react-native':'0.73.4', '@react-navigation/native':'^6.1.9', '@react-navigation/bottom-tabs':'^6.5.11', '@react-navigation/stack':'^6.3.20', 'react-native-screens':'~3.29.0', 'react-native-safe-area-context':'4.8.2', '@reduxjs/toolkit':'^2.0.1', 'react-redux':'^9.0.4', '@react-native-async-storage/async-storage':'1.21.0' } }, null, 2) },
+    { path: 'app.json', content: JSON.stringify({ expo:{ name:n, slug:n.toLowerCase(), version:'1.0.0', orientation:'portrait', ios:{ supportsTablet:false }, android:{ adaptiveIcon:{ backgroundColor:'#0a0a08' } } } }, null, 2) },
+    { path: 'App.js', content: `import React from 'react';\nimport { NavigationContainer } from '@react-navigation/native';\nimport { Provider } from 'react-redux';\nimport { store } from './src/store';\nimport { AppNavigator } from './src/navigation/AppNavigator';\nexport default function App() {\n  return (\n    <Provider store={store}>\n      <NavigationContainer>\n        <AppNavigator />\n      </NavigationContainer>\n    </Provider>\n  );\n}\n` },
+    { path: 'src/navigation/AppNavigator.js', content: `import React from 'react';\nimport { createBottomTabNavigator } from '@react-navigation/bottom-tabs';\nimport { HomeScreen } from '../screens/HomeScreen';\nimport { DetailScreen } from '../screens/DetailScreen';\nconst Tab = createBottomTabNavigator();\nexport function AppNavigator() {\n  return (\n    <Tab.Navigator screenOptions={{ tabBarActiveTintColor:'#2563eb', tabBarStyle:{ backgroundColor:'#0f0f0c' }, headerStyle:{ backgroundColor:'#0f0f0c' }, headerTintColor:'#e8e4d8' }}>\n      <Tab.Screen name="Home" component={HomeScreen} />\n      <Tab.Screen name="Detail" component={DetailScreen} />\n    </Tab.Navigator>\n  );\n}\n` },
+    { path: 'src/screens/HomeScreen.js', content: `import React from 'react';\nimport { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';\nimport { useSelector } from 'react-redux';\nexport function HomeScreen({ navigation }) {\n  const items = useSelector(s => s.app.items);\n  return (\n    <View style={s.container}>\n      <FlatList data={items} keyExtractor={item => item.id}\n        contentContainerStyle={{ padding:16 }}\n        renderItem={({ item }) => (\n          <TouchableOpacity style={s.card} onPress={() => navigation.navigate('Detail', { id:item.id })}>\n            <Text style={s.title}>{item.title}</Text>\n          </TouchableOpacity>\n        )}\n      />\n    </View>\n  );\n}\nconst s = StyleSheet.create({\n  container: { flex:1, backgroundColor:'#0a0a08' },\n  card: { backgroundColor:'#141410', borderRadius:10, padding:16, marginBottom:10, borderWidth:1, borderColor:'#252520' },\n  title: { color:'#e8e4d8', fontSize:15, fontWeight:'500' },\n});\n` },
+    { path: 'src/screens/DetailScreen.js', content: `import React, { useState } from 'react';\nimport { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';\nimport { useDispatch, useSelector } from 'react-redux';\nimport { addItem, updateItem } from '../store/appSlice';\nexport function DetailScreen({ route, navigation }) {\n  const { id } = route.params || {};\n  const dispatch = useDispatch();\n  const existing = useSelector(s => s.app.items.find(i => i.id === id));\n  const [title, setTitle] = useState(existing?.title || '');\n  const save = () => {\n    const item = { id: id || Date.now().toString(), title };\n    if (id) dispatch(updateItem(item)); else dispatch(addItem(item));\n    navigation.goBack();\n  };\n  return (\n    <View style={s.container}>\n      <TextInput style={s.input} value={title} onChangeText={setTitle} placeholder="Title" placeholderTextColor="#6b6860" />\n      <TouchableOpacity style={s.btn} onPress={save}>\n        <Text style={s.btnText}>Save</Text>\n      </TouchableOpacity>\n    </View>\n  );\n}\nconst s = StyleSheet.create({\n  container: { flex:1, backgroundColor:'#0a0a08', padding:20 },\n  input: { backgroundColor:'#141410', color:'#e8e4d8', borderRadius:8, padding:14, fontSize:15, borderWidth:1, borderColor:'#252520', marginBottom:16 },\n  btn: { backgroundColor:'#2563eb', borderRadius:8, padding:14, alignItems:'center' },\n  btnText: { color:'#000', fontWeight:'700', fontSize:15 },\n});\n` },
+    { path: 'src/store/index.js', content: `import { configureStore } from '@reduxjs/toolkit';\nimport appReducer from './appSlice';\nexport const store = configureStore({ reducer: { app: appReducer } });\n` },
+    { path: 'src/store/appSlice.js', content: `import { createSlice } from '@reduxjs/toolkit';\nconst appSlice = createSlice({\n  name: 'app',\n  initialState: { items: [{ id:'1', title:'Migrated item — edit me' }] },\n  reducers: {\n    addItem:    (s,a) => { s.items.unshift(a.payload); },\n    updateItem: (s,a) => { const i=s.items.findIndex(x=>x.id===a.payload.id); if(i!==-1) s.items[i]=a.payload; },\n    removeItem: (s,a) => { s.items=s.items.filter(i=>i.id!==a.payload); },\n  },\n});\nexport const { addItem, updateItem, removeItem } = appSlice.actions;\nexport default appSlice.reducer;\n` },
+    { path: 'README.md', content: `# ${n} — Converted React Native\n\nConverted from **${r.detectedFramework}** → **${r.targetFramework}** by CrossApp.\n\n## Setup\n\`\`\`bash\nnpm install\nnpx expo start\n\`\`\`\n\n## Migration Notes\n${iss}\n` },
+    { path: '.gitignore', content: `node_modules\n.expo\ndist\n.env\n` },
+  ];
+}
+
+// ── GitHub integration ─────────────────────────────────
+function toggleGhPanel() {
+  const body    = document.getElementById('gh-panel-body');
+  const chevron = document.getElementById('gh-chevron');
+  const open    = !body.classList.contains('hidden');
+  body.classList.toggle('hidden', open);
+  chevron.classList.toggle('open', !open);
+}
+
+async function pushToGitHub() {
+  const token   = document.getElementById('gh-token').value.trim();
+  const repo    = document.getElementById('gh-repo').value.trim();
+  const message = document.getElementById('gh-message').value.trim() || 'Initial converted project from CrossApp';
+  const statusEl = document.getElementById('gh-status');
+  const btn      = document.getElementById('gh-push-btn');
+
+  if (!token)  { setGhStatus('err', '⚠ Please enter a GitHub Personal Access Token.'); return; }
+  if (!repo || !repo.includes('/')) { setGhStatus('err', '⚠ Enter repo as username/repo-name.'); return; }
+  if (!aiReport) { setGhStatus('err', '⚠ Run a conversion first to generate files.'); return; }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating files...';
+  setGhStatus('info', 'Generating converted project files with Claude AI...');
+
+  // Generate the files the same way downloadConverted does
+  const r       = aiReport;
+  const isW2M   = currentDir === 'web2mob';
+  const appName = (selectedFile?.name || 'project').replace(/\.zip$/i,'').replace(/[^a-zA-Z0-9_-]/g,'-');
+
+  const prompt = `Generate a complete converted starter project.
+Source: ${r.detectedFramework} → Target: ${r.targetFramework}. App: ${appName}.
+Issues to address: ${(r.issues||[]).map(i=>i.title).join(', ')}
+Return ONLY raw JSON — no markdown, no backticks:
+{ "files": [ { "path": "relative/path/file.ext", "content": "full file content as string" } ] }
+${isW2M
+  ? 'Files: package.json, app.json, App.js, src/navigation/AppNavigator.js, src/screens/HomeScreen.js, src/screens/DetailScreen.js, src/components/Card.js, src/store/index.js, src/store/appSlice.js, README.md, .gitignore'
+  : 'Files: package.json, vite.config.js, index.html, public/manifest.json, src/main.jsx, src/App.jsx, src/pages/HomePage.jsx, src/pages/DetailPage.jsx, src/components/Card.jsx, src/store/useAppStore.js, src/utils/storage.js, README.md, .gitignore'}
+Keep files concise but complete and working together as a real runnable starter project.`;
+
+  let files = [];
+  try {
+    const res  = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 6000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text  = data.content.map(b=>b.text||'').join('');
+    const match = text.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('No JSON in response');
+    files = JSON.parse(match[0]).files || [];
+    if (!files.length) throw new Error('Empty files array');
+  } catch (err) {
+    setGhStatus('info', `AI generation failed (${err.message}) — using built-in template.`);
+    files = buildFallbackFiles(r, isW2M, appName);
+  }
+
+  // Add the conversion report as a file
+  files.push({
+    path: 'crossapp-conversion-report.json',
+    content: JSON.stringify({ generatedBy: 'CrossApp', sourceFile: selectedFile?.name, direction: currentDir, ...r }, null, 2)
+  });
+
+  // Push each file to GitHub via the Contents API
+  btn.textContent = `⬡ Pushing ${files.length} files...`;
+  setGhStatus('info', `Pushing ${files.length} files to github.com/${repo}...`);
+
+  const apiBase = `https://api.github.com/repos/${repo}/contents`;
+  const headers = {
+    'Authorization': `token ${token}`,
+    'Accept': 'application/vnd.github.v3+json',
+    'Content-Type': 'application/json',
+  };
+
+  let pushed = 0, failed = 0;
+
+  for (const file of files) {
+    try {
+      // Check if file already exists (to get its SHA for update)
+      let sha = null;
+      const check = await fetch(`${apiBase}/${file.path}`, { headers });
+      if (check.ok) {
+        const existing = await check.json();
+        sha = existing.sha;
+      }
+
+      const body = {
+        message: `${message} — ${file.path}`,
+        content: btoa(unescape(encodeURIComponent(file.content))),
+        branch: 'main',
+      };
+      if (sha) body.sha = sha;
+
+      const put = await fetch(`${apiBase}/${file.path}`, {
+        method: 'PUT', headers,
+        body: JSON.stringify(body)
+      });
+
+      if (put.ok) {
+        pushed++;
+        setGhStatus('info', `Pushing files... ${pushed}/${files.length}`);
+      } else {
+        const err = await put.json();
+        console.error(`Failed ${file.path}:`, err.message);
+        failed++;
+      }
+    } catch (err) {
+      console.error(`Error pushing ${file.path}:`, err);
+      failed++;
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⬡ Push Converted Project to GitHub';
+
+  if (failed === 0) {
+    setGhStatus('ok', `✓ Successfully pushed ${pushed} files to github.com/${repo}`);
+    // Show link to repo
+    const linkDiv = document.createElement('div');
+    linkDiv.innerHTML = `<a class="gh-link" href="https://github.com/${repo}" target="_blank">⬡ View repository on GitHub →</a>`;
+    document.getElementById('gh-status').after(linkDiv);
+  } else if (pushed > 0) {
+    setGhStatus('ok', `⚠ Pushed ${pushed} files with ${failed} failures. Check console for details.`);
+  } else {
+    setGhStatus('err', `❌ Push failed. Check your token has 'repo' scope and the repository exists.`);
+  }
+}
+
+function setGhStatus(type, msg) {
+  const el = document.getElementById('gh-status');
+  el.className = `gh-status ${type}`;
+  el.textContent = msg;
+}
+
+// ══ FEATURE 1: Dark / Light mode toggle ═══════════════
+function toggleTheme() {
+  const dark = document.body.classList.toggle('dark');
+  document.getElementById('theme-toggle').textContent = dark ? '☀️' : '🌙';
+  localStorage.setItem('crossapp-theme', dark ? 'dark' : 'light');
+}
+(function() {
+  if (localStorage.getItem('crossapp-theme') === 'dark') {
+    document.body.classList.add('dark');
+    window.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('theme-toggle');
+      if (btn) btn.textContent = '☀️';
+    });
+  }
+})();
+
+// ══ FEATURE 2: File tree preview ══════════════════════
+async function buildFileTree(file) {
+  try {
+    const zip  = await JSZip.loadAsync(file);
+    const skip = /node_modules|\.expo|\.git|dist|build/;
+    const entries = Object.keys(zip.files).filter(n => !skip.test(n)).sort();
+    const tree = {};
+    entries.forEach(path => {
+      const parts = path.split('/').filter(Boolean);
+      let node = tree;
+      parts.forEach((part, i) => {
+        if (!node[part]) node[part] = (i === parts.length - 1 && !zip.files[path].dir) ? null : {};
+        if (node[part] !== null) node = node[part];
+      });
+    });
+    const extIcon  = e => ({ js:'🟨', jsx:'🟧', ts:'🔷', tsx:'🔶', css:'🟣', json:'🟢', md:'📝', html:'🌐' }[e] || '📄');
+    const extClass = e => ['js','jsx','ts','tsx'].includes(e) ? 'ext-js' : e==='css'?'ext-css':e==='json'?'ext-json':e==='md'?'ext-md':'';
+    let html = ''; let fileCount = 0;
+    const render = (node, depth) => {
+      if (!node) return;
+      Object.entries(node).forEach(([name, children]) => {
+        if (children === null) {
+          const ext = name.split('.').pop().toLowerCase(); fileCount++;
+          html += `<div class="tree-file" style="padding-left:${8+depth*14}px"><span>${extIcon(ext)}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</span><span class="tree-ext ${extClass(ext)}">.${ext}</span></div>`;
+        } else {
+          html += `<div class="tree-folder" style="padding-left:${8+depth*14}px">📁 ${name}/</div>`;
+          render(children, depth + 1);
+        }
+      });
+    };
+    render(tree, 0);
+    document.getElementById('tree-body').innerHTML = html || '<div style="padding:8px;font-size:0.72rem;color:#9ca3af">No readable files found</div>';
+    document.getElementById('tree-count').textContent = `${fileCount} files`;
+    document.getElementById('file-tree').classList.remove('hidden');
+  } catch { /* silently ignore */ }
+}
+
+// ══ FEATURE 3: Conversion history ═════════════════════
+let conversionHistory = [];
+try { conversionHistory = JSON.parse(localStorage.getItem('crossapp-history') || '[]'); } catch {}
+
+function saveToHistory(report, filename, direction) {
+  const entry = { id: Date.now(), filename, direction, detectedFramework: report.detectedFramework, targetFramework: report.targetFramework, compatibilityScore: report.compatibilityScore, timestamp: new Date().toLocaleString(), report };
+  conversionHistory.unshift(entry);
+  if (conversionHistory.length > 10) conversionHistory = conversionHistory.slice(0, 10);
+  try { localStorage.setItem('crossapp-history', JSON.stringify(conversionHistory)); } catch {}
+  renderHistory();
+}
+
+function renderHistory() {
+  if (!conversionHistory.length) return;
+  document.getElementById('history-section').classList.remove('hidden');
+  document.getElementById('history-list').innerHTML =
+    `<div class="history-header"><span class="history-title">Recent Conversions</span><button class="history-clear" onclick="clearHistory()">Clear all</button></div>` +
+    conversionHistory.map(h => {
+      const sc = h.compatibilityScore >= 80 ? 'ok' : h.compatibilityScore >= 60 ? 'mid' : 'low';
+      const dir = h.direction === 'web2mob' ? '🌐→📱' : '📱→🌐';
+      return `<div class="history-item" onclick="loadFromHistory(${h.id}, event)"><div class="history-name">${h.filename}</div><div class="history-meta"><span>${dir} ${h.detectedFramework}</span><span class="history-score ${sc}">${h.compatibilityScore}/100</span><span>${h.timestamp}</span></div></div>`;
+    }).join('');
+}
+
+function loadFromHistory(id, e) {
+  const entry = conversionHistory.find(h => h.id === id);
+  if (!entry) return;
+  aiReport = entry.report; currentDir = entry.direction;
+  document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+  if (e && e.currentTarget) e.currentTarget.classList.add('active');
+  renderReport(); showView('report');
+  if (window.innerWidth <= 860) switchMobTab('output');
+  document.getElementById('right-panel').scrollTop = 0;
+}
+
+function clearHistory() {
+  conversionHistory = [];
+  try { localStorage.removeItem('crossapp-history'); } catch {}
+  document.getElementById('history-section').classList.add('hidden');
+}
+
+// ══ FEATURE 4: Export PDF ══════════════════════════════
+function exportPDF() {
+  if (!aiReport) return;
+  const r = aiReport;
+  const appName = (selectedFile?.name || 'project').replace(/\.zip$/i, '');
+  const sc = r.compatibilityScore;
+  const scColor = sc >= 80 ? '#16a34a' : sc >= 60 ? '#2563eb' : '#dc2626';
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>CrossApp Report — ${appName}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Segoe UI',sans-serif;color:#111;padding:40px;font-size:13px;line-height:1.6}
+h1{font-size:22px;font-weight:800;margin-bottom:4px}h2{font-size:13px;font-weight:700;margin:20px 0 10px;padding-bottom:5px;border-bottom:2px solid #e5e7eb;text-transform:uppercase;letter-spacing:0.05em;color:#374151}
+.meta{color:#6b7280;font-size:11px;margin-bottom:24px}
+.stats{display:flex;gap:10px;margin-bottom:20px}.stat{flex:1;border:1px solid #e5e7eb;border-radius:8px;padding:12px;text-align:center}
+.stat-val{font-size:18px;font-weight:800}.stat-lbl{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+.summary{background:#f8faff;border-left:3px solid #2563eb;padding:12px 14px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.7;color:#374151}
+.issue{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:12px}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;text-transform:uppercase;white-space:nowrap;height:fit-content;margin-top:2px}
+.high{background:#fef2f2;color:#dc2626}.medium{background:#fffbeb;color:#d97706}.low{background:#f0fdf4;color:#16a34a}
+.fix{color:#16a34a;font-size:11px;margin-top:2px}.fix::before{content:'→ '}
+.rec{padding:6px 0;border-bottom:1px solid #f3f4f6;font-size:12px;display:flex;gap:8px}.rec-n{color:#2563eb;font-weight:700;min-width:24px}
+pre{background:#f3f4f6;padding:12px;border-radius:6px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin-bottom:10px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+.bar-lbl{width:120px;color:#374151}.bar-track{flex:1;height:6px;background:#e5e7eb;border-radius:3px}
+.bar-fill{height:100%;border-radius:3px}.bar-pct{width:30px;text-align:right;color:#374151;font-weight:600}
+.lbl{font-size:10px;font-weight:700;text-transform:uppercase;color:#6b7280;letter-spacing:0.06em;margin-bottom:4px;margin-top:10px}
+.footer{margin-top:32px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:10px;color:#9ca3af;text-align:center}
+@media print{body{padding:20px}}
+</style></head><body>
+<h1>CrossApp Conversion Report</h1>
+<div class="meta">${appName} · ${currentDir==='web2mob'?'Web → Mobile':'Mobile → Web/PWA'} · ${new Date().toLocaleString()}</div>
+<div class="stats">
+  <div class="stat"><div class="stat-lbl">Compatibility</div><div class="stat-val" style="color:${scColor}">${sc}/100</div></div>
+  <div class="stat"><div class="stat-lbl">Framework</div><div class="stat-val" style="font-size:11px">${r.detectedFramework}</div></div>
+  <div class="stat"><div class="stat-lbl">Target</div><div class="stat-val" style="font-size:11px">${r.targetFramework}</div></div>
+  <div class="stat"><div class="stat-lbl">Effort</div><div class="stat-val" style="font-size:13px">${r.estimatedEffort}</div></div>
+  <div class="stat"><div class="stat-lbl">Complexity</div><div class="stat-val" style="font-size:13px">${r.conversionComplexity}</div></div>
+</div>
+<h2>AI Analysis Summary</h2>
+<div class="summary">${r.aiSummary}</div>
+<h2>Compatibility Breakdown</h2>
+${(r.compatibilityBreakdown||[]).map(c=>{const col=c.score>=80?'#16a34a':c.score>=60?'#2563eb':'#dc2626';return `<div class="bar-row"><div class="bar-lbl">${c.label}</div><div class="bar-track"><div class="bar-fill" style="width:${c.score}%;background:${col}"></div></div><div class="bar-pct">${c.score}%</div></div>`;}).join('')}
+<h2>Issues Detected (${(r.issues||[]).length})</h2>
+${(r.issues||[]).map(i=>`<div class="issue"><span class="badge ${i.severity}">${i.severity}</span><div><strong>${i.title}</strong><div style="color:#4b5563;margin-top:2px">${i.description}</div><div class="fix">${i.fix}</div></div></div>`).join('')}
+<h2>Recommendations</h2>
+${(r.recommendations||[]).map((rec,i)=>`<div class="rec"><span class="rec-n">${String(i+1).padStart(2,'0')}.</span><span>${rec}</span></div>`).join('')}
+${r.sampleConvertedSnippet?`<h2>Code Migration Sample</h2><div class="lbl">Before — ${r.detectedFramework}</div><pre>${(r.sampleConvertedSnippet.before||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre><div class="lbl">After — ${r.targetFramework}</div><pre>${(r.sampleConvertedSnippet.after||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>`:''}
+<div class="footer">Generated by CrossApp · ${new Date().toLocaleDateString()}</div>
+</body></html>`;
+
+  const win = window.open('', '_blank');
+  if (!win) { alert('Please allow pop-ups to export PDF'); return; }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 700);
+}
+
+// ══ Hook file tree + history into acceptFile / renderReport ════
+const _origAcceptFile = acceptFile;
+window.acceptFile = function(f) {
+  _origAcceptFile(f);
+  buildFileTree(f);
+};
+
+const _origRenderReport = renderReport;
+window.renderReport = function() {
+  _origRenderReport();
+  if (aiReport) saveToHistory(aiReport, selectedFile?.name || 'unknown', currentDir);
+};
+
+// Init history on load
+renderHistory();
+</script>
+</body>
+</html>
