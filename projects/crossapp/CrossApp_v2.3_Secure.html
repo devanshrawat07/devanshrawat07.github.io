@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>CrossApp — Source-Based Migration Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#101827;--panel2:#141f31;--line:#243249;--text:#e8eef9;--muted:#91a0b8;--accent:#75a7ff;--accent2:#9b8cff;--green:#65d6a0;--amber:#f2c36b;--red:#ff7c86;--shadow:0 18px 48px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#21335a 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button{font:inherit}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.shell{max-width:1440px;margin:auto;padding:22px}.topbar{display:flex;align-items:center;gap:14px;padding:5px 2px 22px;border-bottom:1px solid var(--line)}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#75a7ff,#9b8cff);display:grid;place-items:center;color:#08101f;font-size:20px;font-weight:900;box-shadow:0 8px 24px #6e92ff35}.brand{font-weight:850;letter-spacing:.05em;font-size:18px}.brand span{color:var(--accent)}.subbrand{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:1px}.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill{border:1px solid #31513f;background:#10281f;color:#86e7b7;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:750;letter-spacing:.07em}.version{color:var(--muted);font-size:12px}.intro{padding:25px 3px 22px;display:flex;justify-content:space-between;gap:24px;align-items:end}.eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--accent);font-weight:800}.intro h1{font-size:clamp(26px,3vw,39px);line-height:1.12;letter-spacing:-.04em;margin:7px 0 9px}.intro p{max-width:760px;color:var(--muted);margin:0}.privacy{max-width:295px;border:1px solid #31513f;background:#0e201c;border-radius:14px;padding:12px 14px;color:#b6ebd0;font-size:12px;flex-shrink:0}.privacy strong{display:block;color:#8df0ba;margin-bottom:3px}.workspace{display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px;align-items:start}.panel{background:linear-gradient(180deg,#121c2c,#0d1522);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panel-head strong{font-size:12px;letter-spacing:.12em;text-transform:uppercase}.panel-head span{font-size:11px;color:var(--muted)}.panel-body{padding:18px;display:grid;gap:20px}.field-label{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-bottom:9px}.direction-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.direction{background:#111c2b;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 11px;text-align:left;cursor:pointer;transition:.18s}.direction:hover{border-color:#5578b5}.direction[aria-pressed="true"]{border-color:var(--accent);background:#182948;box-shadow:inset 0 0 0 1px #75a7ff35}.direction b{display:block;font-size:12px;margin-bottom:4px}.direction small{font-size:10px;color:var(--muted);line-height:1.4;display:block}.dropzone{border:1px dashed #415778;border-radius:14px;background:#0d1726;text-align:center;padding:22px 14px;transition:.18s}.dropzone.drag{border-color:var(--accent);background:#172642}.drop-icon{font-size:27px;margin-bottom:7px}.dropzone h3{margin:0 0 4px;font-size:14px}.dropzone p{font-size:11px;color:var(--muted);margin:0 0 13px}.button-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.btn{border:1px solid #334761;background:#18263a;color:var(--text);border-radius:9px;padding:9px 12px;font-weight:700;font-size:12px;cursor:pointer;transition:.18s}.btn:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}.btn.primary{background:linear-gradient(120deg,#447de0,#806ce9);border:0;color:white}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.file-info{display:none;border:1px solid var(--line);background:#111c2b;border-radius:11px;padding:11px 12px;gap:9px;align-items:center;margin-top:10px}.file-info.visible{display:flex}.file-name{font-weight:700;font-size:12px;overflow-wrap:anywhere}.file-meta{color:var(--muted);font-size:10px}.file-remove{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:17px}.tree{border:1px solid var(--line);border-radius:11px;overflow:hidden;display:none}.tree.visible{display:block}.tree-head{padding:9px 11px;background:#152238;display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.tree-list{max-height:190px;overflow:auto;padding:6px}.tree-item{padding:4px 6px;color:#c5d3e8;font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.run-wide{width:100%;padding:12px 14px}.hint{font-size:10px;color:var(--muted);margin:8px 0 0}.right-panel{min-height:610px}.empty{min-height:610px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px}.empty-symbol{font-size:45px;filter:drop-shadow(0 8px 20px #6d91ff44)}.empty h2{font-size:22px;letter-spacing:-.03em;margin:14px 0 6px}.empty p{max-width:470px;color:var(--muted);margin:0}.feature-chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:20px}.feature-chips span{border:1px solid var(--line);background:#111c2b;border-radius:99px;padding:6px 9px;color:#b3c1d6;font-size:10px}.pipeline,.report{display:none;padding:20px}.pipeline.visible,.report.visible{display:block}.pipeline-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.pipeline-head strong{font-size:12px;letter-spacing:.1em;text-transform:uppercase}.progress{height:5px;background:#1a2a40;border-radius:9px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,#6fa5ff,#9b8cff);width:0;transition:width .25s}.steps{display:grid;gap:7px;margin-top:16px}.step{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#101a29;color:var(--muted);font-size:12px}.step.done{color:#a8e6c3;border-color:#28543f;background:#0e211b}.step.active{color:#d8e6ff;border-color:#3c5f95;background:#14223a}.step-icon{width:20px;text-align:center;font-weight:850}.report-top{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-bottom:18px}.report-top h2{font-size:22px;line-height:1.2;margin:2px 0 5px}.report-top p{color:var(--muted);font-size:11px;margin:0}.report-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}.score-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}.metric{border:1px solid var(--line);border-radius:12px;background:#111c2b;padding:13px}.metric small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}.metric b{font-size:21px;display:block;margin-top:4px;letter-spacing:-.04em}.metric em{font-style:normal;color:var(--muted);font-size:10px}.section{margin-top:21px}.section-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.section-head h3{font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin:0}.section-head span{height:1px;background:var(--line);flex:1}.notice{border:1px solid #5b4d2b;background:#241e12;color:#eed49c;border-radius:11px;padding:11px 13px;font-size:11px;margin:12px 0}.summary{border:1px solid var(--line);background:#111c2b;border-radius:12px;padding:14px;color:#c0cde0;font-size:12px}.bars{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:135px minmax(0,1fr) 38px;align-items:center;gap:10px;font-size:11px}.bar-label{color:#c2cfe2}.bar-track{height:7px;background:#1d2a3e;border-radius:8px;overflow:hidden}.bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#5e91ed,#9c86fa)}.bar-value{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.finding-list{display:grid;gap:8px}.finding{border:1px solid var(--line);background:#111b2a;border-radius:12px;padding:12px}.finding-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}.severity{font-size:9px;font-weight:850;text-transform:uppercase;letter-spacing:.08em;border-radius:99px;padding:3px 7px}.severity.high{color:#ff9ca3;background:#421d26}.severity.medium{color:#f3cf80;background:#3b2f18}.severity.low{color:#95dcb3;background:#183527}.finding-title{font-size:12px;font-weight:750}.finding p{font-size:11px;color:var(--muted);margin:4px 0}.path{font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#9fbcf4;overflow-wrap:anywhere}.recommendations{display:grid;gap:7px;padding:0;list-style:none;counter-reset:rec}.recommendations li{counter-increment:rec;display:grid;grid-template-columns:25px 1fr;gap:8px;color:#c1cde0;font-size:11px}.recommendations li:before{content:counter(rec,decimal-leading-zero);font:700 10px ui-monospace,monospace;color:var(--accent)}.footer-note{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;color:var(--muted);font-size:10px}.error{display:none;border:1px solid #6e303d;background:#29141c;color:#ffb2ba;border-radius:10px;padding:10px;font-size:11px}.error.visible{display:block}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:980px){.workspace{grid-template-columns:330px minmax(0,1fr)}.score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{align-items:start;flex-direction:column}.privacy{max-width:none}}
+@media(max-width:760px){.shell{padding:13px}.workspace{grid-template-columns:1fr}.right-panel,.empty{min-height:400px}.report-top{flex-direction:column}.report-actions{justify-content:start}.bar-row{grid-template-columns:105px minmax(0,1fr) 34px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand-mark">↔</div><div><div class="brand">CROSS<span>APP</span></div><div class="subbrand">Migration analysis studio</div></div>
+    <div class="top-actions"><span class="pill">LOCAL ANALYSIS · NO API KEYS</span><span class="version">v2.3 · Secure demo</span></div>
+  </header>
+  <section class="intro">
+    <div><div class="eyebrow">Cross-platform engineering</div><h1>Understand the migration<br>before you rewrite.</h1><p>Inspect a project ZIP, identify framework and platform signals, and build a migration plan from the files that are actually present. This is a transparent rule-based analyzer—not an AI conversion service.</p></div>
+    <aside class="privacy"><strong>▣ Files stay in your browser</strong>Project files are read locally for this analysis. CrossApp does not upload source files, call an AI API, or request GitHub credentials.</aside>
+  </section>
+  <main class="workspace">
+    <section class="panel">
+      <div class="panel-head"><strong>01 / Project input</strong><span>Configure scan</span></div>
+      <div class="panel-body">
+        <div><label class="field-label">Conversion direction</label><div class="direction-grid">
+          <button type="button" class="direction" id="dir-web" aria-pressed="true"><b>🌐 Web → Mobile</b><small>React, Vue, Angular, or web bundles to Expo planning</small></button>
+          <button type="button" class="direction" id="dir-mobile" aria-pressed="false"><b>📱 Mobile → Web</b><small>React Native, Expo, Ionic or Flutter to web planning</small></button>
+        </div></div>
+        <div><label class="field-label">Project archive</label><div class="dropzone" id="dropzone"><div class="drop-icon">▤</div><h3>Drop a project ZIP here</h3><p>ZIP only · 20 MB maximum · analysis runs locally</p><div class="button-row"><button type="button" class="btn" id="browse-btn">Browse ZIP</button><button type="button" class="btn" id="sample-btn">Load demo ZIP</button></div><input class="sr-only" id="file-input" type="file" accept=".zip,application/zip"></div>
+          <div class="file-info" id="file-info"><span>📦</span><div><div class="file-name" id="file-name"></div><div class="file-meta" id="file-meta"></div></div><button type="button" class="file-remove" id="remove-btn" aria-label="Remove selected archive">×</button></div>
+          <div class="tree" id="tree"><div class="tree-head"><span>Archive file preview</span><span id="tree-count"></span></div><div class="tree-list" id="tree-list"></div></div>
+        </div>
+        <div><label class="field-label">Run analysis</label><button type="button" class="btn primary run-wide" id="analyze-btn" disabled>Analyze project ZIP →</button><p class="hint">Limits: 1,200 archive entries, 1 MB per source file, 4 MB of source text scanned. Large or generated folders are skipped.</p></div>
+        <div class="error" id="error" role="alert"></div>
+      </div>
+    </section>
+    <section class="panel right-panel">
+      <div class="panel-head"><strong>02 / Analysis output</strong><span id="output-status">Awaiting project</span></div>
+      <div class="empty" id="empty"><div class="empty-symbol">⌘</div><h2>A migration plan starts with evidence.</h2><p>Choose a direction and upload a project archive—or load the included demo ZIP—to see framework detection, source-specific migration findings, category scores, and an exportable starter scaffold.</p><div class="feature-chips"><span>Manifest inspection</span><span>Import pattern checks</span><span>Compatibility estimate</span><span>Starter scaffold ZIP</span></div></div>
+      <div class="pipeline" id="pipeline"><div class="pipeline-head"><strong>Source analysis pipeline</strong><span id="progress-label" class="version">0%</span></div><div class="progress"><div id="progress-fill"></div></div><div class="steps" id="steps"></div></div>
+      <div class="report" id="report"></div>
+    </section>
+  </main>
+</div>
+<script>
+'use strict';
+const MAX_ARCHIVE_BYTES = 20 * 1024 * 1024;
+const MAX_ENTRIES = 1200;
+const MAX_FILE_BYTES = 1024 * 1024;
+const MAX_SCAN_BYTES = 4 * 1024 * 1024;
+const MAX_TEXT_FILES = 35;
+const TEXT_EXT = /\.(?:[cm]?[jt]sx?|vue|svelte|html?|css|scss|json|ya?ml|gradle|swift|kt|dart|xml)$/i;
+const SKIP_PATH = /(?:^|\/)(?:node_modules|\.git|\.expo|\.next|dist|build|coverage|vendor|Pods)(?:\/|$)/i;
+let direction = 'web2mob';
+let selectedFile = null;
+let zipObject = null;
+let archivePaths = [];
+let currentReport = null;
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const clamp = value => Math.max(0, Math.min(100, Number.isFinite(Number(value)) ? Number(value) : 0));
+const prettyBytes = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1024*1024 ? `${(bytes/1024).toFixed(1)} KB` : `${(bytes/1024/1024).toFixed(2)} MB`;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function setDirection(next) {
+  direction = next;
+  $('dir-web').setAttribute('aria-pressed', String(next === 'web2mob'));
+  $('dir-mobile').setAttribute('aria-pressed', String(next === 'mob2web'));
+  if (currentReport) { currentReport = null; $('report').classList.remove('visible'); $('empty').style.display = 'flex'; $('output-status').textContent = 'Direction changed'; }
+}
+$('dir-web').addEventListener('click', () => setDirection('web2mob'));
+$('dir-mobile').addEventListener('click', () => setDirection('mob2web'));
+$('browse-btn').addEventListener('click', () => $('file-input').click());
+$('file-input').addEventListener('change', event => { const file = event.target.files?.[0]; if (file) acceptFile(file); event.target.value = ''; });
+$('remove-btn').addEventListener('click', clearFile);
+$('analyze-btn').addEventListener('click', runAnalysis);
+$('sample-btn').addEventListener('click', loadSampleZip);
+
+const dropzone = $('dropzone');
+['dragenter','dragover'].forEach(type => dropzone.addEventListener(type, event => { event.preventDefault(); dropzone.classList.add('drag'); }));
+['dragleave','drop'].forEach(type => dropzone.addEventListener(type, event => { event.preventDefault(); dropzone.classList.remove('drag'); }));
+dropzone.addEventListener('drop', event => { const file = event.dataTransfer?.files?.[0]; if (file) acceptFile(file); });
+
+function showError(message) { const node = $('error'); node.textContent = message; node.classList.add('visible'); }
+function clearError() { $('error').textContent = ''; $('error').classList.remove('visible'); }
+function safeZipPath(path) {
+  const normalized = String(path || '').replace(/\\/g, '/');
+  if (!normalized || normalized.startsWith('/') || /[\u0000-\u001f\u007f]/.test(normalized)) return null;
+  const parts = normalized.split('/');
+  if (parts.some(part => part === '..' || part === '.')) return null;
+  return parts.filter(Boolean).join('/');
+}
+async function acceptFile(file) {
+  clearError();
+  if (!/\.zip$/i.test(file.name) && file.type !== 'application/zip' && file.type !== 'application/x-zip-compressed') return showError('Please select a .zip archive. TAR.GZ and other archive formats are not supported.');
+  if (file.size > MAX_ARCHIVE_BYTES) return showError(`Archive is larger than the ${prettyBytes(MAX_ARCHIVE_BYTES)} upload limit.`);
+  if (!window.JSZip) return showError('The ZIP library did not load. Check your connection, then refresh the page. Your archive has not been uploaded.');
+  $('analyze-btn').disabled = true;
+  $('file-info').classList.remove('visible'); $('tree').classList.remove('visible');
+  $('output-status').textContent = 'Reading ZIP directory…';
+  try {
+    const candidate = await JSZip.loadAsync(file, {checkCRC32:false, createFolders:false});
+    const names = Object.keys(candidate.files);
+    if (names.length > MAX_ENTRIES) throw new Error(`Archive contains ${names.length} entries; the limit is ${MAX_ENTRIES}.`);
+    const safe = [];
+    for (const name of names) {
+      const entry = candidate.files[name];
+      if (entry.dir || SKIP_PATH.test(name)) continue;
+      const path = safeZipPath(name);
+      if (!path || (entry.unsafeOriginalName && !safeZipPath(entry.unsafeOriginalName))) continue;
+      safe.push(path);
+    }
+    if (!safe.length) throw new Error('No safe files were found in this archive.');
+    selectedFile = file; zipObject = candidate; archivePaths = [...new Set(safe)].sort().slice(0, 250);
+    $('file-name').textContent = file.name;
+    $('file-meta').textContent = `${prettyBytes(file.size)} · ${safe.length} safe file entries`;
+    $('file-info').classList.add('visible');
+    $('tree-count').textContent = `${archivePaths.length}${safe.length > archivePaths.length ? '+' : ''} paths`;
+    const tree = $('tree-list'); tree.replaceChildren();
+    archivePaths.slice(0, 90).forEach(path => { const row = document.createElement('div'); row.className = 'tree-item'; row.textContent = '› ' + path; tree.appendChild(row); });
+    if (archivePaths.length > 90) { const more = document.createElement('div'); more.className = 'tree-item'; more.textContent = `… ${archivePaths.length - 90} more paths`; tree.appendChild(more); }
+    $('tree').classList.add('visible'); $('analyze-btn').disabled = false; $('output-status').textContent = 'ZIP ready';
+    $('empty').style.display = 'flex'; $('pipeline').classList.remove('visible'); $('report').classList.remove('visible'); currentReport = null;
+  } catch (error) {
+    selectedFile = null; zipObject = null; archivePaths = []; $('output-status').textContent = 'Archive rejected';
+    showError(error instanceof Error ? error.message : 'Unable to read this ZIP archive.');
+  }
+}
+function clearFile() {
+  selectedFile = null; zipObject = null; archivePaths = []; currentReport = null;
+  $('file-info').classList.remove('visible'); $('tree').classList.remove('visible'); $('analyze-btn').disabled = true;
+  $('pipeline').classList.remove('visible'); $('report').classList.remove('visible'); $('empty').style.display = 'flex'; $('output-status').textContent = 'Awaiting project'; clearError();
+}
+async function loadSampleZip() {
+  clearError();
+  if (!window.JSZip) return showError('The ZIP library did not load. Refresh the page and try again.');
+  const demo = new JSZip();
+  demo.file('package.json', JSON.stringify({name:'sample-storefront',version:'1.0.0',dependencies:{react:'^18.2.0','react-dom':'^18.2.0','react-router-dom':'^6.22.0',axios:'^1.6.0',recharts:'^2.12.0'}}, null, 2));
+  demo.file('src/App.jsx', `import React from 'react';\nimport { BrowserRouter, Routes, Route } from 'react-router-dom';\nimport { Home } from './pages/Home';\nexport default function App() { return <BrowserRouter><Routes><Route path="/" element={<Home />} /></Routes></BrowserRouter>; }\n`);
+  demo.file('src/pages/Home.jsx', `import React, { useEffect, useState } from 'react';\nimport axios from 'axios';\nexport function Home() { const [items,setItems] = useState([]); useEffect(() => { axios.get('/api/items').then(r => setItems(r.data)); }, []); return <main className="page"><h1>Storefront</h1>{items.map(x => <button key={x.id} onClick={() => window.location.assign('/items/'+x.id)}>{x.name}</button>)}</main>; }\n`);
+  demo.file('src/styles.css', `.page { display:grid; gap:16px; padding:24px; }\n.card { border-radius:12px; padding:16px; }\n`);
+  demo.file('src/storage.js', `export const savePreferences = value => localStorage.setItem('prefs', JSON.stringify(value));\n`);
+  demo.file('README.md', '# Sample Storefront\nA small React web project for testing CrossApp source-based analysis.\n');
+  try { const blob = await demo.generateAsync({type:'blob'}); const file = new File([blob], 'crossapp-sample-storefront.zip', {type:'application/zip'}); await acceptFile(file); }
+  catch { showError('Could not create the in-browser sample ZIP.'); }
+}
+
+const PIPE_STEPS = ['Read archive and enforce scan limits','Inspect package manifests and framework signals','Scan source files for platform-specific patterns','Calculate category scores and migration findings','Assemble report from detected evidence'];
+function setStage(index, status) {
+  const rows = [...$('steps').children];
+  if (rows[index]) { rows[index].className = `step ${status}`; rows[index].querySelector('.step-icon').textContent = status === 'done' ? '✓' : status === 'active' ? '◌' : '·'; }
+  const done = rows.filter(row => row.classList.contains('done')).length;
+  const pct = Math.round(done / PIPE_STEPS.length * 100);
+  $('progress-fill').style.width = `${pct}%`; $('progress-label').textContent = `${pct}%`;
+}
+function initializePipeline() {
+  $('steps').replaceChildren();
+  PIPE_STEPS.forEach((label, index) => { const row = document.createElement('div'); row.className = 'step'; const icon = document.createElement('span'); icon.className = 'step-icon'; icon.textContent = '·'; const text = document.createElement('span'); text.textContent = label; row.append(icon, text); $('steps').appendChild(row); });
+  $('progress-fill').style.width = '0%'; $('progress-label').textContent = '0%';
+  $('empty').style.display = 'none'; $('report').classList.remove('visible'); $('pipeline').classList.add('visible'); $('output-status').textContent = 'Analyzing locally…';
+}
+async function extractSourceFiles() {
+  const result = []; let totalBytes = 0; let skippedLarge = 0;
+  const candidates = Object.keys(zipObject.files).filter(name => {
+    const entry = zipObject.files[name]; return !entry.dir && safeZipPath(name) && !SKIP_PATH.test(name) && TEXT_EXT.test(name);
+  });
+  const ordered = candidates.sort((a,b) => Number(/(^|\/)package\.json$/i.test(b)) - Number(/(^|\/)package\.json$/i.test(a)) || a.localeCompare(b));
+  for (const path of ordered) {
+    if (result.length >= MAX_TEXT_FILES || totalBytes >= MAX_SCAN_BYTES) break;
+    const entry = zipObject.files[path];
+    const declared = Number(entry?._data?.uncompressedSize || 0);
+    if (declared > MAX_FILE_BYTES) { skippedLarge++; continue; }
+    try {
+      const content = await entry.async('string');
+      const bytes = new TextEncoder().encode(content).byteLength;
+      if (bytes > MAX_FILE_BYTES || totalBytes + bytes > MAX_SCAN_BYTES) { skippedLarge++; continue; }
+      result.push({path:safeZipPath(path), content:content.slice(0, 180000)}); totalBytes += bytes;
+    } catch { skippedLarge++; }
+  }
+  return {files:result,totalBytes,skippedLarge,totalCandidates:candidates.length};
+}
+function findManifest(files) {
+  const manifests = [];
+  for (const file of files.filter(item => /(^|\/)package\.json$/i.test(item.path))) {
+    try { const json = JSON.parse(file.content); if (json && typeof json === 'object') manifests.push({path:file.path, name:typeof json.name === 'string' ? json.name : '', deps:{...(json.dependencies||{}),...(json.devDependencies||{})}}); }
+    catch { /* invalid JSON is recorded by the analyzer below */ }
+  }
+  return manifests;
+}
+function detectFramework(files, manifests) {
+  const deps = Object.assign({}, ...manifests.map(item => item.deps));
+  const paths = files.map(item => item.path.toLowerCase());
+  const all = files.map(item => item.content).join('\n');
+  if (direction === 'web2mob') {
+    if (deps.vue || paths.some(path => path.endsWith('.vue'))) return 'Vue';
+    if (deps['@angular/core']) return 'Angular';
+    if (deps.react || deps['react-dom'] || /from\s+['"]react['"]/.test(all)) return 'React';
+    if (paths.some(path => path.endsWith('.html'))) return 'HTML / JavaScript';
+  } else {
+    if (deps['@ionic/react'] || deps['@ionic/angular']) return 'Ionic';
+    if (deps.expo && deps['react-native']) return 'React Native (Expo)';
+    if (deps['react-native'] || /from\s+['"]react-native['"]/.test(all)) return 'React Native';
+    if (paths.some(path => path.endsWith('pubspec.yaml')) || /\bflutter:\s/.test(all)) return 'Flutter';
+  }
+  return 'Framework not confidently identified';
+}
+function analyzeSignals(files, manifests) {
+  const deps = Object.assign({}, ...manifests.map(item => item.deps));
+  const corpus = files.map(file => ({path:file.path,content:file.content}));
+  const results = [];
+  const add = (key, severity, title, description, fix, category, paths) => {
+    const uniquePaths = [...new Set(paths)].slice(0, 4);
+    if (!uniquePaths.length) return;
+    results.push({key,severity,title,description,fix,category,paths:uniquePaths});
+  };
+  const matches = regex => corpus.filter(file => regex.test(file.content)).map(file => file.path);
+  const depPath = packages => manifests.filter(m => packages.some(name => Object.prototype.hasOwnProperty.call(m.deps,name))).map(m => m.path);
+  if (direction === 'web2mob') {
+    add('dom','high','Browser DOM access detected','Direct DOM access does not map to React Native UI. Rebuild those interactions with native components and refs.','Replace document queries and browser event handling with component state, refs, and React Native primitives.','UI',matches(/\bdocument\.(?:querySelector|getElementById|createElement|addEventListener)\b/));
+    add('router','high','Web routing dependency detected','Browser history and DOM-based routing need a mobile navigation design.','Map routes to React Navigation screens and define typed route parameters.','Navigation',depPath(['react-router-dom','vue-router','@angular/router']).concat(matches(/\b(?:BrowserRouter|createBrowserRouter|useNavigate)\b/)));
+    add('storage','medium','Browser storage usage detected','localStorage and sessionStorage are not available as the same browser APIs in React Native.','Use an appropriate native persistence layer such as AsyncStorage or a secure store for secrets.','Storage',matches(/\b(?:localStorage|sessionStorage)\b/));
+    add('styling','medium','Web styling patterns detected','CSS imports, selectors, and class-based styles require a native styling strategy.','Recreate layouts with StyleSheet or evaluate a supported styling layer such as NativeWind.','Styling',matches(/(?:\.css['"]|\.scss['"]|className\s*=|\bdocument\.styleSheets\b)/));
+    add('charts','medium','Web-oriented chart package detected','Some chart packages depend on SVG or browser layout APIs and may not support native rendering.','Verify React Native support and choose a native chart library where required.','UI',depPath(['recharts','chart.js','react-chartjs-2','echarts','react-echarts']));
+    add('browser-api','medium','Browser-specific API usage detected','Browser globals such as window.location, FileReader, or canvas may need platform-specific replacements.','Use platform APIs or abstraction modules and isolate browser-only code behind platform checks.','APIs & Data',matches(/\b(?:window\.(?:location|localStorage|innerWidth)|FileReader|document\.cookie|getContext\(['"]2d['"]\))\b/));
+  } else {
+    add('native-modules','high','Native device module usage detected','Native-only modules may not be available in a standard browser runtime.','Provide Web API alternatives, feature detection, and graceful fallbacks for unsupported device capabilities.','APIs & Device',depPath(['expo-camera','expo-location','expo-notifications','react-native-maps','react-native-ble-plx','expo-secure-store']).concat(matches(/\b(?:CameraView|requestForegroundPermissionsAsync|Location\.getCurrentPositionAsync)\b/)));
+    add('navigation','high','Native navigation dependency detected','React Navigation stacks and tabs need to be mapped to browser URLs and history.','Map screens to React Router routes and define browser-safe navigation state.','Navigation',depPath(['@react-navigation/native','@react-navigation/stack','@react-navigation/bottom-tabs']).concat(matches(/\b(?:NavigationContainer|createNativeStackNavigator|createBottomTabNavigator)\b/)));
+    add('native-ui','medium','React Native UI primitives detected','View, Text, Pressable, and related primitives are not HTML elements.','Rebuild layouts with semantic HTML and accessible React components.','UI',matches(/\b(?:View|Text|TouchableOpacity|Pressable|TextInput|FlatList|ScrollView)\b/));
+    add('async-storage','medium','Native asynchronous storage detected','AsyncStorage is a native package and cannot be used directly in a browser.','Use IndexedDB or localStorage behind a storage adapter; review sensitive data separately.','Storage',depPath(['@react-native-async-storage/async-storage']).concat(matches(/\bAsyncStorage\.(?:getItem|setItem|removeItem)\b/)));
+    add('stylesheet','medium','React Native StyleSheet detected','StyleSheet objects and platform-specific style properties need conversion to CSS.','Translate styles into CSS modules, vanilla CSS, or a web styling system and verify responsive behavior.','Styling',matches(/\bStyleSheet\.create\s*\(/));
+    add('platform-branches','low','Platform-specific branches detected','Platform.OS and Platform.select logic can create divergent behavior between targets.','Review platform conditions and replace them with capability detection where possible.','APIs & Device',matches(/\bPlatform\.(?:OS|select)\b/));
+    add('flutter-native','high','Flutter project detected','Flutter widgets and Dart application structure do not translate directly to React web components.','Plan a component-by-component rebuild in Flutter Web or a separate React application; preserve APIs and domain logic independently.','UI',files.filter(f => /\.dart$/i.test(f.path)).map(f => f.path).slice(0,8));
+  }
+  const categories = direction === 'web2mob' ? ['UI','Navigation','APIs & Data','Storage','Styling'] : ['UI','Navigation','APIs & Device','Storage','Styling'];
+  const categoryScores = categories.map(label => {
+    const relevant = results.filter(item => item.category === label);
+    const deductions = relevant.reduce((sum,item) => sum + (item.severity === 'high' ? 22 : item.severity === 'medium' ? 12 : 6),0);
+    return {label,score:clamp(92-deductions)};
+  });
+  const score = Math.round(categoryScores.reduce((sum,item)=>sum+item.score,0)/categoryScores.length);
+  return {findings:results,categoryScores,score};
+}
+function buildRecommendations(findings, framework) {
+  const recs = [];
+  const push = (key, text) => { if (findings.some(item => item.key === key) && !recs.includes(text)) recs.push(text); };
+  if (direction === 'web2mob') {
+    push('dom','Refactor DOM-dependent behavior into framework state and reusable view-model functions before rebuilding screens.');
+    push('router','Create a route-to-screen map, including route parameters, deep links, and back-navigation behavior.');
+    push('storage','Define a persistence adapter and distinguish ordinary preferences from sensitive credentials.');
+    push('styling','Inventory CSS layout rules, responsive breakpoints, and typography before implementing native styles.');
+    push('charts','Validate each visualization library against the intended mobile runtime before selecting replacements.');
+    push('browser-api','Wrap browser-only capabilities behind platform-specific service modules.');
+  } else {
+    push('native-modules','Create a capability matrix for camera, location, notifications, maps, and other device features; implement Web API fallbacks where possible.');
+    push('navigation','Define URL paths and a route map that preserves the existing screen hierarchy and navigation state.');
+    push('native-ui','Rebuild native view trees using semantic HTML, keyboard support, and responsive layouts.');
+    push('async-storage','Move persisted state behind a storage adapter and verify behavior across refreshes and multiple tabs.');
+    push('stylesheet','Translate StyleSheet values into CSS tokens and responsive component styles.');
+    push('platform-branches','Review platform-specific conditionals and document browser behavior for each branch.');
+    push('flutter-native','Decide whether Flutter Web or a separate web frontend is the more maintainable target before porting UI code.');
+  }
+  if (recs.length < 2) recs.push(`Confirm the ${framework} entry point, build scripts, and runtime dependencies before implementing the target project.`);
+  recs.push('Migrate one representative user flow first, then validate behavior with unit tests and an end-to-end test on the target platform.');
+  recs.push('Compare API contracts and authentication flows independently from UI migration so business logic can be reused safely.');
+  return recs.slice(0,7);
+}
+function makeReport(scan) {
+  const manifests = findManifest(scan.files);
+  const framework = detectFramework(scan.files, manifests);
+  const analysis = analyzeSignals(scan.files, manifests);
+  const target = direction === 'web2mob' ? 'React Native + Expo (migration target)' : 'React + Vite PWA (migration target)';
+  const high = analysis.findings.filter(f => f.severity === 'high').length;
+  const med = analysis.findings.filter(f => f.severity === 'medium').length;
+  const complexity = high >= 3 || analysis.findings.length >= 6 ? 'High' : high + med >= 2 ? 'Moderate' : 'Lower';
+  const summary = `CrossApp inspected ${scan.files.length} text files (${prettyBytes(scan.totalBytes)} of source text) and identified ${analysis.findings.length} migration signal${analysis.findings.length===1?'':'s'}. Framework detection: ${framework}. The compatibility indicator is a rule-based estimate from detected patterns; it is not a test result or a guarantee that the target application will run.`;
+  return {generatedAt:new Date().toISOString(),sourceArchive:selectedFile.name,direction,detectedFramework:framework,targetFramework:target,compatibilityScore:analysis.score,complexity,filesInspected:scan.files.length,archiveEntries:archivePaths.length,skippedLarge:scan.skippedLarge,findings:analysis.findings,categoryScores:analysis.categoryScores,recommendations:buildRecommendations(analysis.findings,framework),summary,manifests:manifests.map(m=>({path:m.path,name:m.name,dependencyCount:Object.keys(m.deps).length})),inspectedFiles:scan.files.map(f=>f.path),method:'Static rule-based source inspection; no external AI service'};
+}
+async function runAnalysis() {
+  if (!zipObject || !selectedFile) return;
+  if (!window.JSZip) return showError('The ZIP library is unavailable. Refresh and try again.');
+  clearError(); $('analyze-btn').disabled = true; $('analyze-btn').textContent = 'Analyzing…'; initializePipeline();
+  try {
+    setStage(0,'active'); await wait(80);
+    const scan = await extractSourceFiles(); setStage(0,'done');
+    setStage(1,'active'); const manifests = findManifest(scan.files); await wait(50); setStage(1,'done');
+    setStage(2,'active'); await wait(60); setStage(2,'done');
+    setStage(3,'active'); const preliminary = analyzeSignals(scan.files,manifests); await wait(50); setStage(3,'done');
+    setStage(4,'active'); currentReport = makeReport(scan); await wait(50); setStage(4,'done');
+    renderReport(currentReport); $('pipeline').classList.remove('visible'); $('report').classList.add('visible'); $('output-status').textContent = 'Analysis complete';
+  } catch (error) {
+    $('pipeline').classList.remove('visible'); $('empty').style.display = 'flex'; showError(error instanceof Error ? error.message : 'Analysis failed.'); $('output-status').textContent = 'Analysis failed';
+  } finally { $('analyze-btn').disabled = false; $('analyze-btn').textContent = 'Analyze project ZIP →'; }
+}
+function renderReport(report) {
+  const score = clamp(report.compatibilityScore);
+  const scoreColor = score >= 80 ? '#65d6a0' : score >= 60 ? '#f2c36b' : '#ff7c86';
+  const findings = report.findings.length ? report.findings.map(item => `<article class="finding"><div class="finding-top"><span class="severity ${item.severity}">${escapeHTML(item.severity)}</span><span class="finding-title">${escapeHTML(item.title)}</span></div><p>${escapeHTML(item.description)}</p><p><b>Suggested action:</b> ${escapeHTML(item.fix)}</p><div class="path">Evidence: ${item.paths.map(escapeHTML).join(' · ')}</div></article>`).join('') : '<div class="summary">No known platform-specific patterns were found in the inspected files. This does not prove the project is fully compatible; review unscanned files and test the target build.</div>';
+  const categories = report.categoryScores.map(item => `<div class="bar-row"><span class="bar-label">${escapeHTML(item.label)}</span><div class="bar-track"><div class="bar-fill" style="width:${clamp(item.score)}%"></div></div><span class="bar-value">${clamp(item.score)}%</span></div>`).join('');
+  const recommendations = report.recommendations.map(item => `<li>${escapeHTML(item)}</li>`).join('');
+  $('report').innerHTML = `<div class="report-top"><div><div class="eyebrow">Completed · ${escapeHTML(report.method)}</div><h2>${escapeHTML(report.detectedFramework)} <span style="color:var(--accent)">→</span></h2><p>Target: ${escapeHTML(report.targetFramework)} · ${escapeHTML(report.sourceArchive)}</p></div><div class="report-actions"><button class="btn" id="export-json">Export report JSON</button><button class="btn" id="print-report">Print / Save PDF</button><button class="btn primary" id="starter-zip">Build starter ZIP</button></div></div>
+    <div class="notice">This is a static source scan and migration estimate—not an automatic code conversion. The starter ZIP is a fresh target scaffold with migration notes; it does not contain a converted copy of your uploaded application.</div>
+    <div class="score-grid"><div class="metric"><small>Compatibility indicator</small><b style="color:${scoreColor}">${score}<span style="font-size:12px;color:var(--muted)">/100</span></b><em>Heuristic estimate</em></div><div class="metric"><small>Migration effort</small><b>${escapeHTML(report.complexity)}</b><em>Based on detected patterns</em></div><div class="metric"><small>Files inspected</small><b>${report.filesInspected}</b><em>${report.archiveEntries} safe archive paths</em></div><div class="metric"><small>Findings</small><b>${report.findings.length}</b><em>${report.findings.filter(x=>x.severity==='high').length} high · ${report.findings.filter(x=>x.severity==='medium').length} medium</em></div></div>
+    <section class="section"><div class="section-head"><h3>Analysis summary</h3><span></span></div><div class="summary">${escapeHTML(report.summary)}</div></section>
+    <section class="section"><div class="section-head"><h3>Compatibility dimensions</h3><span></span></div><div class="bars">${categories}</div></section>
+    <section class="section"><div class="section-head"><h3>Migration findings · ${report.findings.length}</h3><span></span></div><div class="finding-list">${findings}</div></section>
+    <section class="section"><div class="section-head"><h3>Recommended next steps</h3><span></span></div><ol class="recommendations">${recommendations}</ol></section>
+    <div class="footer-note">Analyzed ${escapeHTML(new Date(report.generatedAt).toLocaleString())}. ${report.skippedLarge ? `${report.skippedLarge} oversized or unreadable files were skipped. ` : ''}Source contents are not saved in report history or sent to a remote service.</div>`;
+  $('export-json').addEventListener('click', downloadReportJSON);
+  $('print-report').addEventListener('click', printReport);
+  $('starter-zip').addEventListener('click', downloadStarterZip);
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.style.display = 'none'; document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function downloadReportJSON() {
+  if (!currentReport) return;
+  downloadBlob(new Blob([JSON.stringify(currentReport,null,2)],{type:'application/json'}), 'crossapp-migration-report.json');
+}
+function printReport() {
+  if (!currentReport) return;
+  const r = currentReport; const e = escapeHTML; const score = clamp(r.compatibilityScore);
+  const issues = r.findings.map(item => `<article><h3>[${e(item.severity.toUpperCase())}] ${e(item.title)}</h3><p>${e(item.description)}</p><p><b>Action:</b> ${e(item.fix)}</p><p><code>${item.paths.map(e).join(' · ')}</code></p></article>`).join('') || '<p>No specific pattern findings were detected in the inspected files.</p>';
+  const bars = r.categoryScores.map(item => `<p>${e(item.label)} — ${clamp(item.score)}%</p>`).join('');
+  const recs = r.recommendations.map(item => `<li>${e(item)}</li>`).join('');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>CrossApp Migration Report</title><style>body{font:14px/1.55 Arial,sans-serif;color:#182235;max-width:850px;margin:40px auto;padding:0 24px}h1{font-size:27px}h2{font-size:14px;text-transform:uppercase;border-bottom:1px solid #d9e0ea;padding-bottom:7px;margin-top:28px}small{color:#5f6d82}.score{font-size:32px;font-weight:800;color:#315fab}article{border:1px solid #dce3ed;border-radius:9px;padding:12px;margin:10px 0}article p{margin:5px 0;color:#48566b}li{margin:7px 0}.disclaimer{background:#fff7df;border:1px solid #ecd99d;padding:12px;border-radius:8px}@media print{body{margin:0;max-width:none}}</style></head><body><h1>CrossApp Migration Analysis</h1><small>${e(r.sourceArchive)} · ${e(r.direction==='web2mob'?'Web → Mobile':'Mobile → Web')} · ${e(new Date(r.generatedAt).toLocaleString())}</small><p class="score">${score}/100</p><p><b>${e(r.detectedFramework)}</b> → ${e(r.targetFramework)} · Effort: ${e(r.complexity)}</p><div class="disclaimer">Static, rule-based source scan. This score is an estimate, not a build/test result. Generated starter files are scaffolding, not converted application code.</div><h2>Summary</h2><p>${e(r.summary)}</p><h2>Compatibility dimensions</h2>${bars}<h2>Findings</h2>${issues}<h2>Next steps</h2><ol>${recs}</ol></body></html>`;
+  const win = window.open('', '_blank'); if (!win) return showError('Allow pop-ups to print or save the report as PDF.'); win.opener = null; win.document.open(); win.document.write(html); win.document.close(); win.focus(); setTimeout(()=>win.print(),250);
+}
+function makeAppSlug(name) { return String(name||'migrated-project').toLowerCase().replace(/\.zip$/i,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0, 40) || 'migrated-project'; }
+async function downloadStarterZip() {
+  if (!currentReport || !window.JSZip) return;
+  const report = currentReport; const appName = makeAppSlug(selectedFile?.name || 'migrated-project');
+  const zip = new JSZip();
+  const todos = report.findings.map((item,i)=>`${i+1}. **${item.title}** (${item.severity})\n   - Evidence: ${item.paths.join(', ')}\n   - ${item.fix}`).join('\n\n') || 'No direct migration signals were identified by this scan. Review the source manually and test the target app.';
+  const readme = `# ${appName} — CrossApp starter scaffold\n\nThis directory was generated by CrossApp v2.3 as a **starter scaffold**, not as a converted copy of the uploaded source project.\n\n- Detected source: ${report.detectedFramework}\n- Planned target: ${report.targetFramework}\n- Compatibility indicator: ${report.compatibilityScore}/100 (heuristic estimate)\n\n## Start here\n\nUse the framework's official setup instructions to align package versions before installing dependencies. The generated files are a minimal starting point and require implementation, testing, and review.\n\n## Migration TODO\n\n${todos}\n\n## Source files inspected\n\n${report.inspectedFiles.map(path=>`- \`${path}\``).join('\n')}\n\n## Important\n\nCrossApp does not copy proprietary source files into this scaffold. Review licenses, secrets, authentication, data handling, accessibility, and platform-specific behavior before deployment.\n`;
+  if (report.direction === 'web2mob') {
+    zip.file('package.json', JSON.stringify({name:appName,version:'0.1.0',private:true,main:'node_modules/expo/AppEntry.js',scripts:{start:'expo start',android:'expo start --android',ios:'expo start --ios',web:'expo start --web'},dependencies:{expo:'latest',react:'latest','react-native':'latest'}},null,2));
+    zip.file('App.js', `import React from 'react';\nimport { SafeAreaView, StyleSheet, Text, View } from 'react-native';\n\nexport default function App() {\n  return (\n    <SafeAreaView style={styles.screen}>\n      <View style={styles.card}>\n        <Text style={styles.eyebrow}>CROSSAPP STARTER</Text>\n        <Text style={styles.title}>${appName}</Text>\n        <Text style={styles.body}>Replace this scaffold with migrated screens and platform-specific behavior.</Text>\n      </View>\n    </SafeAreaView>\n  );\n}\n\nconst styles = StyleSheet.create({\n  screen: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0b1220' },\n  card: { padding: 24, borderRadius: 18, backgroundColor: '#17243a' },\n  eyebrow: { color: '#8fb4ff', fontSize: 11, fontWeight: '700', letterSpacing: 2 },\n  title: { color: '#f4f7ff', fontSize: 26, fontWeight: '800', marginTop: 12 },\n  body: { color: '#bdc9dc', fontSize: 14, lineHeight: 21, marginTop: 12 },\n});\n`);
+    zip.file('app.json', JSON.stringify({expo:{name:appName,slug:appName,version:'0.1.0',orientation:'portrait'}},null,2));
+  } else {
+    zip.file('package.json', JSON.stringify({name:appName,version:'0.1.0',private:true,type:'module',scripts:{dev:'vite',build:'vite build',preview:'vite preview'},dependencies:{react:'latest','react-dom':'latest'},devDependencies:{'@vitejs/plugin-react':'latest',vite:'latest'}},null,2));
+    zip.file('index.html', '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CrossApp Web Starter</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>');
+    zip.file('vite.config.js', `import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\nexport default defineConfig({ plugins: [react()] });\n`);
+    zip.file('src/main.jsx', `import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App.jsx';\nimport './styles.css';\n\ncreateRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);\n`);
+    zip.file('src/App.jsx', `export default function App() {\n  return <main className="shell"><section className="card"><p className="eyebrow">CROSSAPP STARTER</p><h1>${appName}</h1><p>Replace this scaffold with migrated routes, accessible web components, and browser-safe services.</p></section></main>;\n}\n`);
+    zip.file('src/styles.css', `:root{font-family:Inter,system-ui,sans-serif;color:#edf3ff;background:#0b1220}*{box-sizing:border-box}body{margin:0}.shell{min-height:100vh;display:grid;place-items:center;padding:24px}.card{max-width:620px;padding:32px;border:1px solid #2c3c57;border-radius:18px;background:#17243a}.eyebrow{color:#8fb4ff;font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(28px,5vw,44px)}p{line-height:1.7;color:#bdc9dc}\n`);
+  }
+  zip.file('README.md', readme);
+  zip.file('MIGRATION-TODO.md', `# Migration TODO\n\n${todos}\n`);
+  zip.file('crossapp-migration-report.json', JSON.stringify(report,null,2));
+  zip.file('.gitignore', 'node_modules/\ndist/\n.expo/\n.env\n.DS_Store\n');
+  try { const blob = await zip.generateAsync({type:'blob'}); downloadBlob(blob, `${appName}-crossapp-starter.zip`); }
+  catch { showError('Could not generate the starter ZIP.'); }
+}
+
+// Fail closed when the pinned third-party ZIP library is unavailable.
+if (!window.JSZip) { showError('The JSZip library could not be loaded. Refresh the page while online to enable ZIP inspection. Your project files are not sent anywhere.'); $('output-status').textContent = 'ZIP library unavailable'; }
+</script>
+</body>
+</html>
