@@ -17,7 +17,7 @@ CrossApp is a browser-based prototype for examining a source application ZIP and
 - Seven-step progress panel and timestamped activity log.
 - Bounded ZIP inspection: skips common dependency/build folders; selects up to 20 candidate source files and reads excerpts up to 2,800 characters, skipping files of 14,000 characters or more.
 - Compatibility report with framework / target labels, score, effort and complexity fields, issue list, recommendations, and before/after snippet.
-- Rule-based fallback reports for both conversion directions.
+- Built-in fallback report templates for both conversion directions. These templates are fixed examples, not a per-file analysis of the uploaded archive.
 - Downloadable starter-project ZIP: the app first attempts an AI request and falls back to built-in template files when that request fails.
 - JSON report download, copy-to-clipboard, and print-to-PDF export.
 - Recent conversion history (up to 10 entries) in local storage.
@@ -49,7 +49,7 @@ This is a prototype and should not be represented as a production-grade automati
 
 1. **AI authentication is incomplete.** The Anthropic requests send a JSON body with `Content-Type`, but do not include the required API authentication header, API version header, or an API-key configuration flow. As supplied, AI analysis and AI file generation will generally fail and use rule-based reports / built-in templates instead.
 2. **Progress includes simulated steps.** The seven-step flow is a user-facing workflow; most steps use timed pauses rather than invoking seven separate conversion services.
-3. **Rule-based reports include fixed examples.** The fallback report contains fixed framework assumptions, example issues, scores, and recommendations. It is not a complete semantic analysis of the uploaded application.
+3. **Fallback reports are static examples.** The app extracts selected source-file excerpts and attempts an AI request, but because authentication is incomplete it falls back to fixed framework labels, example issues, scores, summaries, and recommendations. The fallback does not use the extracted archive contents to compute a source-specific report.
 4. **ZIP reading is bounded.** Only a limited number of files / character excerpts are considered; large files and dependency/build folders are skipped.
 5. **Generated projects are scaffolds.** They need code review, dependency checks, platform-specific implementation, and build/runtime testing before use.
 6. **GitHub token handling is not suitable for a public deployment.** The GitHub panel asks a user to paste a personal access token into the browser and sends it in client-side requests. Do not enter a broad-scope or long-lived token into a public or untrusted deployment. Use a secure server-side integration or an appropriately scoped GitHub App / OAuth flow instead.
