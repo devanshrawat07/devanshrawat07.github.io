@@ -1,71 +1,62 @@
 # CrossApp — Bidirectional Cross-Platform Application Converter
 
-CrossApp is a browser-based prototype that explores how an existing application can be assessed and prepared for migration between web and mobile development environments.
+**Author:** Devansh Rawat  
+**Project type:** Academic / portfolio prototype  
+**Implementation:** Single-file HTML application
 
-**Project author:** Devansh Rawat  
-**Format:** Single-file HTML application  
-**Project status:** Academic / portfolio prototype
+CrossApp is a browser-based prototype for examining a source application ZIP and presenting migration guidance for two cross-platform paths:
 
-## Migration paths
+- **Web → Mobile:** React, Vue, or Angular projects toward a React Native + Expo starter.
+- **Mobile → Web:** React Native or Ionic projects toward a React + Vite PWA starter.
 
-- **Web → Mobile:** React, Vue, or Angular source projects toward a React Native + Expo starter.
-- **Mobile → Web:** React Native or Ionic source projects toward a React + Vite Progressive Web App starter.
+## What is included in this source
 
-The user uploads a project ZIP. CrossApp previews its file tree, extracts a bounded selection of source files, runs a seven-step analysis workflow, and displays a migration report.
-
-## Features present in the supplied source
-
-- ZIP upload with drag-and-drop support and file-tree preview.
-- Selectable web-to-mobile and mobile-to-web conversion directions.
-- Seven-step progress interface with a timestamped activity log.
-- Rule-based compatibility report with a 0–100 score, category breakdown, detected issues, fixes, and recommendations.
-- Example before-and-after code migration snippet.
-- Downloadable starter-project ZIP using built-in templates when AI generation is unavailable.
-- Exportable conversion report through the browser print dialog.
-- Recent conversion history stored in browser local storage.
-- Responsive mobile input/output tabs and light/dark theme toggle.
-- Optional GitHub Contents API push flow.
+- ZIP upload with browse and drag-and-drop support.
+- A project file-tree preview that lists archive paths and file extensions.
+- A seven-step progress interface for each selected conversion direction.
+- ZIP inspection using JSZip. The current implementation prioritizes manifest / app entry files and reads up to 20 text files; each included file excerpt is limited to 2,800 characters, and files at or above 14,000 characters are skipped.
+- A report with a framework guess, target framework, compatibility score, complexity / effort estimate, compatibility categories, detected issues, recommendations, and a before/after code sample.
+- A built-in rule-based report used when AI analysis fails.
+- A generated starter-project ZIP. When AI generation fails, the app creates a built-in template and includes a JSON conversion report.
+- JSON report download / copy and a browser print-to-PDF action.
+- A light / dark theme toggle and recent conversion history (up to 10 entries) stored in browser local storage.
+- An optional GitHub Contents API push panel.
+- Mobile input / output tabs for narrower screens.
 
 ## Technology
 
 - HTML5 and CSS3
 - Vanilla JavaScript (ES2022)
-- JSZip 3.10.1 (loaded from a CDN)
-- Browser local storage and file APIs
-- Anthropic Messages API integration point
-- GitHub Contents API integration point
+- JSZip 3.10.1 via CDN
+- Browser File API, local storage, and print API
+- Anthropic Messages API request code (currently incomplete as shipped)
+- GitHub Contents API request code
 
 ## Run locally
 
-1. Open `CrossApp_Source.html` in a modern browser.
-2. An internet connection is required for the JSZip CDN dependency.
-3. Upload a ZIP containing a sample web or mobile project to explore the interface.
+1. Download the source package from the project author.
+2. Extract the ZIP archive.
+3. Open `CrossApp_Source.html` in a modern browser.
+4. Connect to the internet so the JSZip CDN dependency can load.
+5. Upload a ZIP containing a web or mobile source project and select a conversion direction.
 
-The portfolio project page includes a summary and implementation notes. The complete source package is supplied separately with the portfolio materials.
+No build step or local application server is required for the supplied single-file interface.
 
-## Important prototype limitations
+## Implementation notes and limitations
 
-These details are important when evaluating the current source accurately:
+The supplied source should be presented as a prototype, not as a production-ready automatic converter.
 
-- The supplied source attempts to call the Anthropic Messages API, but the requests do not include API authentication headers or an API-key configuration flow. The request therefore cannot be treated as a working authenticated Claude integration as shipped. The app catches request failures and falls back to built-in rule-based analysis and starter templates.
-- The seven-step progress display includes simulated delays; it is a user-facing workflow and should not be interpreted as seven independent production conversion services.
-- Generated starter projects are scaffolds. They require developer review, dependency validation, platform-specific implementation, and testing before production use.
-- The GitHub push panel accepts a personal access token in the browser and sends requests directly to GitHub. Do not enter a broad-scope or long-lived token into a public deployment. A production implementation should use a secure server-side integration or an appropriately scoped authorization flow.
-- The source should not be represented as a production-grade automatic code converter. Its report and template outputs are intended as migration guidance and a starting point for engineering work.
+- The Anthropic requests send a JSON body with a model and prompt but only set `Content-Type`. They do not include the required API authentication header or an API-key entry flow. AI analysis / generation will therefore generally fail when run as supplied and the app falls back to its rule-based report or built-in starter templates.
+- The seven progress steps are an interactive UI workflow. Most steps use timed pauses to display progress; they are not seven separate production conversion services.
+- The rule-based report contains fixed example compatibility findings and recommendations rather than a comprehensive semantic analysis of every file in a submitted application.
+- The ZIP reader is deliberately bounded: it selects at most 20 candidate files, truncates included source excerpts, and skips sufficiently large files.
+- Generated fallback starter projects are scaffolds. They require dependency review, implementation work, and platform build / runtime testing before they should be used beyond demonstration.
+- The GitHub push panel asks the person using the app to paste a personal access token and makes requests directly from browser JavaScript. Do not enter a broad-scope or long-lived token into a public or untrusted deployment. A production version should use a safer authorization design or a secure server-side integration.
 
-## Repository contents
+## Suggested future improvements
 
-- `index.html` — portfolio-friendly project overview page.
-- `README.md` — project overview, setup notes, and current implementation limitations.
-
-## Potential next engineering steps
-
-1. Add a secure server-side API proxy for AI analysis and generated code.
-2. Replace direct personal-access-token entry with a least-privilege GitHub App or OAuth flow.
-3. Add automated tests for project parsing, compatibility rules, and generated file structures.
-4. Add real sample projects and record repeatable test results for each supported migration path.
-5. Validate generated projects with platform builds and runtime tests.
-
----
-
-This repository currently hosts the project overview and documentation. The downloadable source package is provided separately; the repository page should not be mistaken for a deployed live converter.
+1. Add a secure backend or proxy for authenticated AI analysis and code generation.
+2. Replace the browser-entered GitHub token flow with a least-privilege GitHub App / OAuth design.
+3. Expand and test the rule engine against representative public sample projects.
+4. Add automated tests for ZIP parsing, framework detection, compatibility rules, and starter project generation.
+5. Validate generated projects with install, build, and runtime tests on target platforms.
